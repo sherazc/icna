@@ -69,8 +69,9 @@ class UserProfileService(
         val newEmployeeTypes = employeeTypeService.employeeTypesByDto(user.employeeTypes)
         replaceEmployeeTypes(userProfileEntity, newEmployeeTypes)
         val savedUser = saveUser(userProfileEntity)
-        savedUser.userPassword = null
-        return UserProfileDto(savedUser)
+        val userProfileDto = UserProfileDto(savedUser)
+        userProfileDto.userPassword = null;
+        return userProfileDto
     }
 
     /**
