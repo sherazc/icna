@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-set -e -o pipefail
-# source env_multipass
+# set -e -o pipefail
+source env_multipass
 source env_pi
 
 ssh -i ~/.ssh/id_rsa \
