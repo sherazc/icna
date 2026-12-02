@@ -146,7 +146,10 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
         <div key={u.id} className="searchDropdownItem">
           <div className="dropdownItemInfo">
             <div className="dropdownItemName">{u.firstName} {u.lastName}</div>
-            <div className="dropdownItemRole">{u.employeeTypes.map(t => t.typeName).join(", ")}</div>
+            <div className="dropdownItemRole">{u.employeeTypes
+              .sort((t1, t2) => t1.typeName.localeCompare(t2.typeName))
+              .map(t => t.typeName).join(", ")}
+            </div>
           </div>
           <button type="button" className="dropdownItemAddBtn"
             onClick={() => onClickAdd(u)}>Add</button>
@@ -157,20 +160,20 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
     }
   };
 
-  // One option per team instance that has an open spot matching one of the user's employee types
+  // One option per distinct open spot (team instance and employee type) matching one of the user's employee types
   const getTeamSpotOptions = (user: UserProfileDto): TeamSpotOption[] => {
     const teamViews = teamsToTeamViews(requiredOperationDayTeams);
     putUsersInTeamViewSpots(teamViews, assignedUsers);
     const options: TeamSpotOption[] = [];
     teamViews.forEach(teamView => {
-      const spot = teamView.spots.find(s => !s.user && user.employeeTypes.some(et => et.id === s.employeeTypeId));
-      if (spot) {
-        options.push({
-          key: `${spot.teamId}-${spot.teamInstanceNo}`,
-          label: `${teamView.teamName} #${teamView.teamInstanceNo}`,
-          spot
+      teamView.spots
+        .filter(s => !s.user && user.employeeTypes.some(et => et.id === s.employeeTypeId))
+        .forEach(spot => {
+          const key = `${spot.teamId}-${spot.teamInstanceNo}-${spot.employeeTypeId}`;
+          if (!options.some(o => o.key === key)) {
+            options.push({ key, label: `${teamView.teamName} #${teamView.teamInstanceNo}`, spot });
+          }
         });
-      }
     });
     return options;
   };
@@ -255,7 +258,9 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
               <div className="flex flex-start gap-4 flex-1">
                 <span className="personName">{u.firstName} {u.lastName}</span>
                 <span className="personRole">
-                  {u.types && u.types.map(t => t.typeName).join(", ")}
+                  {u.types && u.types
+                    .sort((t1, t2) => t1.typeName.localeCompare(t2.typeName))
+                    .map(t => t.typeName).join(", ")}
                 </span>
               </div>
               <Authenticated selfUserProfileId={u.id} shouldHaveAnyRoles={["ADMIN"]}>
@@ -267,7 +272,7 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
         </ul>
       </div>
       <Modal config={{
-        title: "Select Team",
+        title: "Select Team and Spot",
         yesFunction: onTeamModalAssign,
         modalType: ModalType.DEFAULT,
         yesLabel: "Assign",
@@ -275,10 +280,11 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
       }} show={teamModalUser !== null} setShow={(show) => !show && setTeamModalUser(null)}>
         <div>
           <p className="teamModalMessage">
-            <strong>{teamModalUser?.firstName} {teamModalUser?.lastName}</strong> is qualified for open spots
-            in {teamModalOptions.length} different teams on this day. Choose the team to assign them to.
+            <strong>{teamModalUser?.firstName} {teamModalUser?.lastName}</strong> can fill {teamModalOptions.length} different
+            open spots on this day, in more than one team or in more than one role of the same team.
+            Choose the spot to assign them to.
           </p>
-          <div className="teamChoiceList" role="radiogroup" aria-label="Team">
+          <div className="teamChoiceList" role="radiogroup" aria-label="Open spots">
             {teamModalOptions.map(o => {
               const selected = teamModalSelectedKey === o.key;
               return (

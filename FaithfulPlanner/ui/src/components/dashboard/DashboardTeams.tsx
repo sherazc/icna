@@ -105,11 +105,13 @@ export const DashboardTeams: React.FC<Props> = ({ opDayDetail, onMoveUser }) => 
                       {user ? (
                         <span className="spotUser">
                           {user.firstName} {user.lastName}
+                          {/*                           
                           <span className="spotRoles">
                             {user.types.map(ut => (
                               <span className="spotRole" key={ut.id}>{ut.typeName}</span>
                             ))}
                           </span>
+                           */}
                         </span>
                       ) : (
                         <span className="spotOpen">{isDropTarget ? "Drop here" : "Open spot"}</span>
