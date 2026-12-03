@@ -5,16 +5,17 @@ import { AppContext } from "../../store/context";
 import { ErrorField } from "./ErrorField";
 import { ErrorForm } from "./ErrorForm";
 import { Loading } from "./Loading";
-import { 
+import {
   FormState,
-  type EmployeeGroupTypesDto, 
-  type EmployeeTypeDto, 
-  type ErrorDto, 
-  type UserProfileDto 
+  type EmployeeGroupTypesDto,
+  type EmployeeTypeDto,
+  type ErrorDto,
+  type UserProfileDto
 } from "../../service/service-types";
 import { touchNumber } from "../../service/utilities";
 import { toScErrorResponses, validateSaveEmployeeForm } from "../../service/errors-helpers";
 import { useParams } from "react-router-dom";
+import { isContainsAnyRoles } from "../../service/authentication-services";
 
 interface Props {
   initialUserProfile: UserProfileDto;
@@ -125,24 +126,30 @@ export const UserProfileForm: React.FC<Props> = ({
 
 
 
-  const buildColumn = (types: EmployeeTypeDto[], selectedTypes: EmployeeTypeDto[]) => (
-    types.map(t => {
-      const isSelected = selectedTypes.some(st => st.id === t.id);
-      return (
-        <div key={t.id} className="columnItem">
-          <label className="checkboxLabel">
-            <input
-              type="checkbox"
-              id={`type-${t.id}`}
-              checked={isSelected}
-              onChange={(e) => onEmployeeTypeChange?.(t, e.target.checked)}
-            />
-            <span>{t.typeName}</span>
-          </label>
-        </div>
-      );
-    })
-  );
+  const buildColumn = (types: EmployeeTypeDto[], selectedTypes: EmployeeTypeDto[]) => {
+
+    const canModifyEmployeeTypes = !isContainsAnyRoles(authUserToken, ["ADMIN", "MASTER"]);
+    console.log(canModifyEmployeeTypes)
+    return (
+      types.map(t => {
+        const isSelected = selectedTypes.some(st => st.id === t.id);
+        return (
+          <div key={t.id} className="columnItem">
+            <label className="checkboxLabel">
+              <input
+                disabled={canModifyEmployeeTypes}
+                type="checkbox"
+                id={`type-${t.id}`}
+                checked={isSelected}
+                onChange={(e) => onEmployeeTypeChange?.(t, e.target.checked)}
+              />
+              <span>{t.typeName}</span>
+            </label>
+          </div>
+        );
+      })
+    )
+  };
 
   const buildColumns = (groupTypes: EmployeeGroupTypesDto, selectedTypes: EmployeeTypeDto[]) => {
     const middle = groupTypes.employeeTypes.length / 2;
