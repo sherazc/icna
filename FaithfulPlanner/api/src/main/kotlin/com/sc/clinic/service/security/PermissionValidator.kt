@@ -5,6 +5,13 @@ import org.springframework.stereotype.Component
 
 @Component
 class PermissionValidator {
+
+    fun hasRoles(selfRoles: List<String>?, shouldHaveRoles: List<String>?): Boolean {
+        if (selfRoles == null) return false
+        if (shouldHaveRoles == null) return true
+        return selfRoles.containsAll(shouldHaveRoles)
+    }
+
     fun isSelfOrHasRoles(
         selfUserProfileId: Long?,
         selfRoles: List<String>?,

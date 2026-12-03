@@ -71,7 +71,7 @@ class UserProfileController(val userProfileService: UserProfileService,
             userEmployeeTypes.id,
             listOf(AuthRole.ADMIN.name))
 
-        return userProfileService.saveUserEmployee(companyId, userEmployeeTypes)
+        return userProfileService.saveUserEmployee(companyId, userEmployeeTypes, roles)
     }
 
     @GetMapping("/group/{groupId}/operation-day/{operationId}")

@@ -12,6 +12,7 @@ import com.sc.clinic.exception.ScGlobalExceptionHandler
 import com.sc.clinic.repository.UserProfileRepository
 import com.sc.clinic.service.model.AuthRole
 import com.sc.clinic.service.security.PasswordValidator
+import com.sc.clinic.service.security.PermissionValidator
 import com.sc.clinic.service.security.RefreshTokenCleanupService
 import jakarta.transaction.Transactional
 import org.slf4j.LoggerFactory
@@ -37,6 +38,7 @@ class UserProfileService(
     private val scheduleService: ScheduleService,
     private val passwordValidator: PasswordValidator,
     private val refreshTokenCleanupService: RefreshTokenCleanupService,
+    private val permissionValidator: PermissionValidator,
 ) {
     companion object {
         private val logger = LoggerFactory.getLogger(ScGlobalExceptionHandler::class.java)
@@ -60,17 +62,22 @@ class UserProfileService(
     }
 
     @Transactional
-    fun saveUserEmployee(companyId: Long, user: UserProfileDto): UserProfileDto {
+    fun saveUserEmployee(companyId: Long, user: UserProfileDto, selfRoleStrings: List<String>): UserProfileDto {
         validate(user)
         val company: Company = companyService.findById(companyId)
         val group: EmployeeGroup? = user.employeeGroupId?.let { employeeGroupService.getGroup(it) }
         val userProfileEntity = getOrCreateUserProfileEntity(company, group, user)
         userRoleService.addRole(userProfileEntity, AuthRole.BASIC_USER)
-        val newEmployeeTypes = employeeTypeService.employeeTypesByDto(user.employeeTypes)
-        replaceEmployeeTypes(userProfileEntity, newEmployeeTypes)
+
+        val adminUser = permissionValidator.hasRoles(selfRoleStrings, listOf(AuthRole.ADMIN.toString()))
+        if (adminUser) {
+            val newEmployeeTypes = employeeTypeService.employeeTypesByDto(user.employeeTypes)
+            replaceEmployeeTypes(userProfileEntity, newEmployeeTypes)
+        }
+
         val savedUser = saveUser(userProfileEntity)
         val userProfileDto = UserProfileDto(savedUser)
-        userProfileDto.userPassword = null;
+        userProfileDto.userPassword = null
         return userProfileDto
     }
 
