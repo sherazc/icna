@@ -1363,7 +1363,7 @@ tbody tr.selected:hover {
 }
 
 .checkboxLabel input[type="checkbox"]:checked::after {
-  content: '✓';
+  content: '\2713';
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1375,6 +1375,27 @@ tbody tr.selected:hover {
 .checkboxLabel input[type="checkbox"]:focus {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+.checkboxLabel input[type="checkbox"]:disabled {
+  background: #eeeeee;
+  border-color: #bdbdbd;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.checkboxLabel input[type="checkbox"]:disabled:checked {
+  background: #bdbdbd;
+  border-color: #bdbdbd;
+}
+
+.checkboxLabel input[type="checkbox"]:disabled:checked::after {
+  color: #f5f5f5;
+}
+
+.checkboxLabel:has(input[type="checkbox"]:disabled),
+.checkboxLabel:has(input[type="checkbox"]:disabled) span {
+  cursor: not-allowed;
 }
 
 /* Checkbox box element (keeping for backward compatibility) */
