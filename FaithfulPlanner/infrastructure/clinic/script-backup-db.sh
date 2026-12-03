@@ -42,9 +42,13 @@ echo "Wrote $backup_file"
 # gunzip -c clinic_db_backup.sql.gz | docker \
 #    exec -i clinic_db psql -U clinic_user -d clinic_db
 
-# Hardcoded copy command
+# Copy single file
 # scp -r -i ~/.ssh/id_rsa \
 #   sheraz@10.0.0.20:clinic_db_backup.sql.gz .
+
+# Copy entire backup directory
+# scp -r -i ~/.ssh/id_rsa \
+#    sheraz@10.0.0.20:dev/clinic/backup .
 
 # Verify ZIP content
 # gunzip -c clinic_db_backup.sql.gz | less
