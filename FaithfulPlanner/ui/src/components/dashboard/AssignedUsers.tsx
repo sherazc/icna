@@ -137,6 +137,9 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
     if (unscheduledUsersState === FormState.IN_PROGRESS || unscheduledUsersState === FormState.FRESH) {
       return <div className="p-12 text-secondary text-center">Loading...</div>;
     }
+    const teamViews = teamsToTeamViews(requiredOperationDayTeams);
+    putUsersInTeamViewSpots(teamViews, assignedUsers);
+    console.log(teamViews);
 
     const filteredUsers = getFilteredUnscheduledUsers(users, group.users, filterString, requiredOperationDayTeams);
     if (unscheduledUsersState === FormState.SUCCESSFUL && filteredUsers.length > 0) {
