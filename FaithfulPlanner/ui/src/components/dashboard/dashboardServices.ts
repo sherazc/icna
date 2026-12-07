@@ -6,6 +6,12 @@ import type {
   TeamView
 } from "../../service/service-types";
 
+export const createPopulatedTeamViews = (requiredOperationDayTeams: OperationDayTeamDto[], assignedUsers: OpDayDetailUserProfileDto[]): TeamView[] => {
+  const teamViews = teamsToTeamViews(requiredOperationDayTeams);
+  putUsersInTeamViewSpots(teamViews, assignedUsers);
+  return teamViews;
+}
+
 /** Creates one team view per team instance (requiredTeamCount) with one spot per required employee type. */
 export const teamsToTeamViews = (requiredOperationDayTeams: OperationDayTeamDto[]): TeamView[] => {
   const teamViews: TeamView[] = [];

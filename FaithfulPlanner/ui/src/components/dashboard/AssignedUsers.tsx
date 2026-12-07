@@ -7,6 +7,7 @@ import {
   type OpDayDetailUserProfileDto,
   type OperationDayTeamDto,
   type ScheduleDto,
+  type TeamView,
   type TeamViewSpot,
   type UserProfileDto
 } from "../../service/service-types";
@@ -16,7 +17,8 @@ import "./AssignedUsers.css";
 import { isSelfOrContainsAnyRoles } from "../../service/authentication-services";
 import { Authenticated } from "../auth/Authenticated";
 import { Modal } from "../common/Modal";
-import { putUsersInTeamViewSpots, teamsToTeamViews } from "./dashboardServices";
+import { createPopulatedTeamViews, putUsersInTeamViewSpots, teamsToTeamViews } from "./dashboardServices";
+import { getFilteredUnscheduledUsers2, isNameMatches } from "../../service/assignUserService";
 
 interface TeamSpotOption {
   key: string,
@@ -75,6 +77,8 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
       }
     }
   };
+
+  
 
   const getFilteredUnscheduledUsers = (
     unscheduledUsersArray: UserProfileDto[],
@@ -137,9 +141,9 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
     if (unscheduledUsersState === FormState.IN_PROGRESS || unscheduledUsersState === FormState.FRESH) {
       return <div className="p-12 text-secondary text-center">Loading...</div>;
     }
-    const teamViews = teamsToTeamViews(requiredOperationDayTeams);
-    putUsersInTeamViewSpots(teamViews, assignedUsers);
-    console.log(teamViews);
+    const teamViews: TeamView[] = createPopulatedTeamViews(requiredOperationDayTeams, assignedUsers);
+    const filteredUsers2 = getFilteredUnscheduledUsers2(users, filter, teamViews);
+    console.log(filteredUsers2);
 
     const filteredUsers = getFilteredUnscheduledUsers(users, group.users, filterString, requiredOperationDayTeams);
     if (unscheduledUsersState === FormState.SUCCESSFUL && filteredUsers.length > 0) {
@@ -165,8 +169,7 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
 
   // One option per distinct open spot (team instance and employee type) matching one of the user's employee types
   const getTeamSpotOptions = (user: UserProfileDto): TeamSpotOption[] => {
-    const teamViews = teamsToTeamViews(requiredOperationDayTeams);
-    putUsersInTeamViewSpots(teamViews, assignedUsers);
+    const teamViews = createPopulatedTeamViews(requiredOperationDayTeams, assignedUsers);
     const options: TeamSpotOption[] = [];
     teamViews.forEach(teamView => {
       teamView.spots
