@@ -77,7 +77,7 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
     }
   };  
 
-  const populateDropDown = (users: UserProfileDto[], filterString: string) => {
+  const populateDropDown = (users: UserProfileDto[]) => {
     if (unscheduledUsersState === FormState.FAILED) {
       return <div className="p-12 text-secondary text-center">Failed to load.</div>;
     }
@@ -185,7 +185,7 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
           // onBlur={() => setDropDownOpen(false)}
           />
           <div id="provider-dropdown" className={`searchDropdown ${dropDownOpen ? "show" : ""}`}>
-            {populateDropDown(unscheduledUsers, filter)}
+            {populateDropDown(unscheduledUsers)}
           </div>
         </div>
         <button type="button" className="dropdownToggleBtn"
