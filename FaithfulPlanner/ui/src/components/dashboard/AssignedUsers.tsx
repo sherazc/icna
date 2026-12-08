@@ -2,7 +2,6 @@ import { useContext, useEffect, useRef, useState } from "react";
 import {
   FormState,
   ModalType,
-  type EmployeeTypeDto,
   type OpDayDetailEmployeeGroupDto,
   type OpDayDetailUserProfileDto,
   type OperationDayTeamDto,
@@ -12,13 +11,13 @@ import {
   type UserProfileDto
 } from "../../service/service-types";
 import { AppContext } from "../../store/context";
-import { touchNumber, touchString } from "../../service/utilities";
+import { touchNumber } from "../../service/utilities";
 import "./AssignedUsers.css";
 import { isSelfOrContainsAnyRoles } from "../../service/authentication-services";
 import { Authenticated } from "../auth/Authenticated";
 import { Modal } from "../common/Modal";
-import { createPopulatedTeamViews, putUsersInTeamViewSpots, teamsToTeamViews } from "./dashboardServices";
-import { getFilteredUnscheduledUsers2, isNameMatches } from "../../service/assignUserService";
+import { createPopulatedTeamViews } from "./dashboardServices";
+import { getFilteredUnscheduledUsers2 } from "../../service/assignUserService";
 
 interface TeamSpotOption {
   key: string,
@@ -76,62 +75,7 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
         setUnscheduledUsersState(FormState.FAILED);
       }
     }
-  };
-
-  
-
-  const getFilteredUnscheduledUsers = (
-    unscheduledUsersArray: UserProfileDto[],
-    scheduledUsersArray: OpDayDetailUserProfileDto[],
-    filterString: string,
-    requiredOpTeams: OperationDayTeamDto[]): UserProfileDto[] => unscheduledUsersArray.filter(unscheduledUser => {
-
-      const first = touchString(unscheduledUser.firstName).toLowerCase();
-      const last = touchString(unscheduledUser.lastName).toLowerCase();
-      const full = `${first} ${last}`;
-      const filterSmall = filterString.toLowerCase();
-
-      const nameMatches = first.indexOf(filterSmall) > -1
-        || last.indexOf(filterSmall) > -1
-        || full.indexOf(filterSmall) > -1;
-
-
-      // find required employee types
-      const requiredEmployeeTypes: EmployeeTypeDto[] = []
-      requiredOpTeams.forEach(requiredOpTeam => {
-        for (let i = 0; i < requiredOpTeam.requiredTeamCount; i++) {
-          requiredOpTeam.team.teamEmployeeTypes.forEach(teamEmployeeType => {
-            for(let j = 0; j < teamEmployeeType.requiredEmployeeTypeCount; j++) {
-              requiredEmployeeTypes.push(teamEmployeeType.employeeType);
-            }
-          });
-        }
-      });
-
-      // Create sorted available slots (copy of requiredEmployeeTypes)
-      const etSlots: EmployeeTypeDto[] = [...requiredEmployeeTypes]
-        .sort((s1, s2) => s1.typeName.localeCompare(s2.typeName));
-
-      // Scheduled employee types
-      const userEtsArray: EmployeeTypeDto[][] = scheduledUsersArray
-          .map(scheduledUser => scheduledUser.types)
-          .filter((types: EmployeeTypeDto[]) => types.length > 0)
-          .sort((a, b) => a.length - b.length);
-
-      // Remove from slots that are already scheduled.
-      userEtsArray.forEach(userEts => {
-        const index = etSlots.findIndex(et => userEts.findIndex(userEt => et.id === userEt.id) > -1);
-        if (index > -1) {
-          etSlots.splice(index, 1);
-        }
-      });
-
-      // Could unscheduled user be assigned in available slot
-      const couldUnscheduledUserBeAssignedInSlot = unscheduledUser.employeeTypes
-          .findIndex(unScheduledEt => etSlots.findIndex(etSlot => unScheduledEt.id === etSlot.id) > -1) > -1;
-      
-      return nameMatches && couldUnscheduledUserBeAssignedInSlot;
-    });
+  };  
 
   const populateDropDown = (users: UserProfileDto[], filterString: string) => {
     if (unscheduledUsersState === FormState.FAILED) {
@@ -142,12 +86,10 @@ export const AssignedUsers: React.FC<Props> = ({ companyId, operationDayId, grou
       return <div className="p-12 text-secondary text-center">Loading...</div>;
     }
     const teamViews: TeamView[] = createPopulatedTeamViews(requiredOperationDayTeams, assignedUsers);
-    const filteredUsers2 = getFilteredUnscheduledUsers2(users, filter, teamViews);
-    console.log(filteredUsers2);
+    const schedulableUsers = getFilteredUnscheduledUsers2(users, filter, teamViews);
 
-    const filteredUsers = getFilteredUnscheduledUsers(users, group.users, filterString, requiredOperationDayTeams);
-    if (unscheduledUsersState === FormState.SUCCESSFUL && filteredUsers.length > 0) {
-      return filteredUsers
+    if (unscheduledUsersState === FormState.SUCCESSFUL && schedulableUsers.length > 0) {
+      return schedulableUsers
       .filter(u => isSelfOrContainsAnyRoles(u.id, authUserToken, ["ADMIN", "MASTER"])) 
       .map(u => (
         <div key={u.id} className="searchDropdownItem">
