@@ -13,7 +13,7 @@ import {
   teamsToTeamViews
 } from "./dashboardServices";
 import { AppContext } from "../../store/context";
-import { isContainsAnyRoles } from "../../service/authentication-services";
+import { isSelfOrContainsAnyRoles } from "../../service/authentication-services";
 import { touchNumber } from "../../service/utilities";
 import "./DashboardTeams.css"
 
@@ -32,7 +32,7 @@ export const DashboardTeams: React.FC<Props> = ({ opDayDetail, onMoveUser }) => 
     return <></>;
   }
 
-  const canMove = isContainsAnyRoles(authUserToken, ["ADMIN", "MASTER"]);
+  const canMove = isSelfOrContainsAnyRoles(authUserToken.userProfileId, authUserToken, ["ADMIN", "MASTER"]);
   const extraUsers: OpDayDetailUserProfileDto[] = extractAssignedUsersFromOpDayDetail(opDayDetail);
   const requiredTeamViews: TeamView[] = teamsToTeamViews(opDayDetail.requiredOperationDayTeams);
 
@@ -65,7 +65,7 @@ export const DashboardTeams: React.FC<Props> = ({ opDayDetail, onMoveUser }) => 
   };
 
   return (
-    <div className="teams">
+    <div className="teams">ttt
       <div className="teamsHeader">
         <h3 className="teamsTitle">Teams</h3>
         <span className={`badge ${isComplete ? "badgeSuccess" : "badgeWarning"}`}>
