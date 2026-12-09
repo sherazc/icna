@@ -32,7 +32,8 @@ export const DashboardTeams: React.FC<Props> = ({ opDayDetail, onMoveUser }) => 
     return <></>;
   }
 
-  const canMove = isSelfOrContainsAnyRoles(authUserToken.userProfileId, authUserToken, ["ADMIN", "MASTER"]);
+  const canMoveUser = (user: OpDayDetailUserProfileDto | null | undefined) =>
+    !!user && isSelfOrContainsAnyRoles(user.id, authUserToken, ["ADMIN", "MASTER"]);
   const extraUsers: OpDayDetailUserProfileDto[] = extractAssignedUsersFromOpDayDetail(opDayDetail);
   const requiredTeamViews: TeamView[] = teamsToTeamViews(opDayDetail.requiredOperationDayTeams);
 
@@ -65,7 +66,7 @@ export const DashboardTeams: React.FC<Props> = ({ opDayDetail, onMoveUser }) => 
   };
 
   return (
-    <div className="teams">ttt
+    <div className="teams">
       <div className="teamsHeader">
         <h3 className="teamsTitle">Teams</h3>
         <span className={`badge ${isComplete ? "badgeSuccess" : "badgeWarning"}`}>
@@ -84,9 +85,9 @@ export const DashboardTeams: React.FC<Props> = ({ opDayDetail, onMoveUser }) => 
                 const isDropTarget = dropTargetKey === spotKey(stv) && draggedUser !== null && canDropUserOnSpot(draggedUser, stv);
                 return (
                   <li className={`spot ${user ? "spotFilled" : "spotEmpty"} ${isDropTarget ? "spotDropTarget" : ""}`} key={i}
-                    draggable={canMove && !!user}
-                    title={canMove && user ? "Drag to an open spot with a matching type to move" : undefined}
-                    onDragStart={() => user && setDraggedUser(user)}
+                    draggable={canMoveUser(user)}
+                    title={canMoveUser(user) ? "Drag to an open spot with a matching type to move" : undefined}
+                    onDragStart={() => canMoveUser(user) && setDraggedUser(user!)}
                     onDragEnd={onDragEnd}
                     onDragOver={(e) => {
                       if (draggedUser && canDropUserOnSpot(draggedUser, stv)) {
@@ -133,9 +134,9 @@ export const DashboardTeams: React.FC<Props> = ({ opDayDetail, onMoveUser }) => 
             <ul className="spotList">
               {unplacedUsers.map(u => (
                 <li className="spot spotExtra" key={u.id}
-                  draggable={canMove}
-                  title={canMove ? "Drag to an open spot with a matching type to place" : undefined}
-                  onDragStart={() => setDraggedUser(u)}
+                  draggable={canMoveUser(u)}
+                  title={canMoveUser(u) ? "Drag to an open spot with a matching type to place" : undefined}
+                  onDragStart={() => canMoveUser(u) && setDraggedUser(u)}
                   onDragEnd={onDragEnd}>
                   <span className="spotIcon" aria-hidden="true">🙋</span>
                   <div className="spotBody">

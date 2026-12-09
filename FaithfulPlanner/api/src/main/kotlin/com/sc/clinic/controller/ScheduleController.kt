@@ -30,7 +30,7 @@ class ScheduleController(private val scheduleService: ScheduleService,
             userProfileId,
             roles,
             schedule.userProfileId,
-            listOf(AuthRole.ADMIN.name, AuthRole.MASTER.name))
+            listOf(AuthRole.ADMIN.name))
 
         return scheduleService.moveUser(schedule)
     }
