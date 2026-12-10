@@ -4,7 +4,7 @@ import { Authenticated } from "../components/auth/Authenticated";
 import { useEmployeeGroups } from "../hook/useEmployeeGroups";
 import { AppContext } from "../store/context";
 import { prefixCompanySlugNameUrl } from "../service/navigation-service";
-import { isAuthenticated, isContainNotContainsRoles, isContainsAllRoles } from "../service/authentication-services";
+import { isAuthenticated, isContainNotContainsRoles } from "../service/authentication-services";
 import { defaultUserProfileDto, type UserProfileDto } from "../service/service-types";
 
 export default function AppNav() {
@@ -41,7 +41,7 @@ export default function AppNav() {
     if (!employeeGroups || employeeGroups.length < 1) {
       return;
     }
-    
+
     const isBasicOnlyUser = isContainNotContainsRoles(authUserToken, ["BASIC_USER"], ["ADMIN"]);
     const authUserEmployeeGroupId = userProfile.employeeGroupId ?? 0;
 

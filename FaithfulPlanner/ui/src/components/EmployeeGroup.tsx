@@ -22,6 +22,7 @@ import { Loading } from "./common/Loading";
 import { UserProfileForm } from "./common/UserProfileForm";
 import { Authenticated } from "./auth/Authenticated";
 import { SwitchGroup } from "./common/SwitchGroup";
+import { isContainNotContainsRoles } from "../service/authentication-services";
 
 interface Props { }
 
@@ -51,7 +52,12 @@ export const EmployeeGroup: React.FC<Props> = () => {
 
   const loadData = async (companyId: number, groupId: number) => {
     const employeesResponse = await clinicApis.getUserProfileEmployeeTypes(companyId, groupId);
-    setEmployees(employeesResponse);
+    const isBasicOnlyUser = isContainNotContainsRoles(authUserToken, ["BASIC_USER"], ["ADMIN"]);
+    if (isBasicOnlyUser) {
+      setEmployees(employeesResponse.filter(employee => employee.id === authUserToken.userProfileId));
+    } else {  
+      setEmployees(employeesResponse);
+    }
     const employeeGroupTypesResponse = await clinicApis.getEmployeeGroupTypes(companyId, groupId);
     setEmployeeGroupTypes(employeeGroupTypesResponse);
   };
