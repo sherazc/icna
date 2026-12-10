@@ -1,17 +1,19 @@
 import { Link, useLocation } from "react-router-dom";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Authenticated } from "../components/auth/Authenticated";
 import { useEmployeeGroups } from "../hook/useEmployeeGroups";
 import { AppContext } from "../store/context";
 import { prefixCompanySlugNameUrl } from "../service/navigation-service";
-import { isAuthenticated } from "../service/authentication-services";
+import { isAuthenticated, isContainNotContainsRoles, isContainsAllRoles } from "../service/authentication-services";
+import { defaultUserProfileDto, type UserProfileDto } from "../service/service-types";
 
 export default function AppNav() {
-  const [{ companySlugName, authUserToken }] = useContext(AppContext);
+  const [{ companySlugName, authUserToken, clinicApis }] = useContext(AppContext);
   const containsCompanySlugName = companySlugName.id && companySlugName.id > 0;
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
-  const employeeGroups = useEmployeeGroups()
+  const employeeGroups = useEmployeeGroups();
+  const [userProfile, setUserProfile] = useState<UserProfileDto>(defaultUserProfileDto());
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
@@ -26,8 +28,42 @@ export default function AppNav() {
     return isInPath ? "active" : "";
   };
 
-
   const rootUrl = isAuthenticated(true, authUserToken) ? prefixCompanySlugNameUrl(companySlugName, "/") : "/";
+
+  const loadData = async (companyId: number, userProfileId: number) => {
+    const userProfileResponse = await clinicApis.getUserProfile(companyId, userProfileId);
+    if (userProfileResponse && userProfileResponse.id) {
+      setUserProfile(userProfileResponse);
+    }
+  };
+
+  const createEmployeeGroupMenuItem = () => {
+    if (!employeeGroups || employeeGroups.length < 1) {
+      return;
+    }
+    
+    const isBasicOnlyUser = isContainNotContainsRoles(authUserToken, ["BASIC_USER"], ["ADMIN"]);
+    const authUserEmployeeGroupId = userProfile.employeeGroupId ?? 0;
+
+    return (employeeGroups.map((employeeGroup, index) => {
+      if (isBasicOnlyUser && employeeGroup.id !== authUserEmployeeGroupId) {
+        return <></>
+      }
+      const link = `/employee-group/${employeeGroup.id}`;
+      return <li className="navItem" key={index}>
+        <Link to={prefixCompanySlugNameUrl(companySlugName, link)} className={`navLink ${isActive(link)}`} onClick={closeMobileMenu}>
+          {employeeGroup.groupName}
+        </Link>
+      </li>
+    }));
+  };
+
+
+  useEffect(() => {
+    if (authUserToken.companyId > 0 && authUserToken.userProfileId > 0) {
+      loadData(authUserToken.companyId, authUserToken.userProfileId);
+    }
+  }, [authUserToken]);
 
   return (
     <>
@@ -82,14 +118,7 @@ export default function AppNav() {
           </li>
 */}
           <Authenticated>
-            {employeeGroups && employeeGroups.length > 0 && employeeGroups.map((employeeGroup, index) => {
-              const link = `/employee-group/${employeeGroup.id}`
-              return <li className="navItem" key={index}>
-                <Link to={prefixCompanySlugNameUrl(companySlugName, link)} className={`navLink ${isActive(link)}`} onClick={closeMobileMenu}>
-                  {employeeGroup.groupName}
-                </Link>
-              </li>
-            })}
+            {createEmployeeGroupMenuItem()}
           </Authenticated>
           {/*
           <li className="navItem">

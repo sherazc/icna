@@ -1,7 +1,13 @@
 import type { AuthRole, AuthUserTokenDto } from "./service-types";
 import {isNotBlankString} from "./utilities";
 
-export const isValidAuthUserToken = (aut: AuthUserTokenDto | undefined) => isNotBlankString(aut?.token)
+export const isValidAuthUserToken = (authUserToken: AuthUserTokenDto | undefined) => isNotBlankString(authUserToken?.token)
+
+export const isContainNotContainsRoles = (authUserToken: AuthUserTokenDto, shouldHaveRoles: AuthRole[], shouldNotHaveRoles: AuthRole[]) => {
+    const shouldHaveRolesPresent = isContainsAllRoles(authUserToken, shouldHaveRoles);
+    const shouldNotHaveRolesPresent = isContainsAllRoles(authUserToken, shouldNotHaveRoles);
+    return shouldHaveRolesPresent && !shouldNotHaveRolesPresent;
+}
 
 export function isContainsAllRoles(authUserToken: AuthUserTokenDto, shouldHaveRoles: AuthRole[]) {
     if (shouldHaveRoles.length < 1) {
