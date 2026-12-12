@@ -373,7 +373,7 @@ export default function Dashboard() {
                   {opDayDetails[0].groups && opDayDetails[0].groups.map((group) => (
                     <th key={group.id}>{`${group.groupName}`}</th>
                   ))}
-                  <th>Notes</th>
+                  <th>Event Name</th>
                   <Authenticated shouldHaveRoles={["ADMIN"]}>
                     <th>Actions</th>
                   </Authenticated>
@@ -480,9 +480,9 @@ export default function Dashboard() {
             <ErrorField errors={modalOpDayDetailErrors} fieldName="serviceDateString" />
           </div>
           <div className="formGroup">
-            <label htmlFor="notes">Notes</label>
+            <label htmlFor="notes">Event Name</label>
             <input id="notes" type="text" onChange={onChangeText}
-              value={modalOpDayDetail.notes} placeholder="Notes" />
+              value={modalOpDayDetail.notes} placeholder="Event Name" />
             <ErrorField errors={modalOpDayDetailErrors} fieldName="notes" />
           </div>
           <div className="formGroup">
