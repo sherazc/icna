@@ -53,3 +53,9 @@ echo "Wrote $backup_file"
 # Verify ZIP content
 # gunzip -c clinic_db_backup.sql.gz | less
 # gunzip -c clinic_db_backup.sql.gz | head -40
+
+############# Temp script
+# ./script-db-container.sh && \
+#   cd infrastructure/clinic/backup/ && \
+#   gunzip -c clinic_db-20261212-141702.sql.gz | docker \
+#     exec -i clinic_db psql -U clinic_user -d clinic_db
