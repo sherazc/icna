@@ -45,10 +45,12 @@ class OperationDayCreateNotification(
             "companyName" to operationDay.company.companyName
         )
 
+        val emailSubject = operationDay.notes ?:"Date added - $operationDayDisplaySmall"
+
         asyncEmailService.send(
             "Faithful Planner Admin <shifa@shifaatlanta.com>",
             user.email,
-            "Date added - $operationDayDisplaySmall",
+            emailSubject,
             "operation_day_create_user_notification",
             attributes
         )
