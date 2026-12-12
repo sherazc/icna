@@ -26,7 +26,10 @@ class OperationDayCreateNotification(
             logger.warn("Can not send email. Company ID is null for OperationDay ID: {}", operationDay.id)
             return
         }
-        userProfileService.getAllActive(companyId).forEach { user -> sendUserNotification(operationDay, user) }
+        userProfileService.getAllActive(companyId)
+            .filter { u -> !u.email.lowercase().endsWith("example.com")}
+            .filter { u -> !u.email.lowercase().endsWith(".local")}
+            .forEach { user -> sendUserNotification(operationDay, user) }
 
     }
 
@@ -45,7 +48,7 @@ class OperationDayCreateNotification(
             "companyName" to operationDay.company.companyName
         )
 
-        val emailSubject = operationDay.notes ?:"Date added - $operationDayDisplaySmall"
+        val emailSubject = operationDay.notes?.takeIf { it.isNotBlank() } ?: "Date added - $operationDayDisplaySmall"
 
         asyncEmailService.send(
             "Faithful Planner Admin <shifa@shifaatlanta.com>",

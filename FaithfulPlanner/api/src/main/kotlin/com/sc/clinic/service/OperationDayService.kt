@@ -55,7 +55,9 @@ class OperationDayService(
         val savedOperationDay = operationDayRepository.save(operationDay)
         val savedOperationDayTeams = operationDayTeamService.save(savedOperationDay, operationDayDto.requiredOperationDayTeams)
 
-        operationDayCreateNotification.sendNotification(savedOperationDay)
+        if (LocalDate.now().isBefore(savedOperationDay.serviceDate)) {
+            operationDayCreateNotification.sendNotification(savedOperationDay)
+        }
 
         // Convert response DTOs
         val savedOperationDayDto = OperationDayDto(savedOperationDay)
