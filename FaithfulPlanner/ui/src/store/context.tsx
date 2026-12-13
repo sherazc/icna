@@ -5,6 +5,7 @@ import {
     defaultCompanyDto,
     type AuthUserTokenDto,
     type ClinicApisType,
+    type CompanyConfigurationDto,
     type CompanyDto,
     type EmployeeGroupDto
 } from "../service/service-types";
@@ -16,6 +17,7 @@ import { isValidAuthUserToken } from "../service/authentication-services";
 import { companySlugNameReducer, type CompanySlugNameAction } from "./companySlugNameReducer";
 import { loginSuccessRedirectUrlReducer, type LoginSuccessRedirectUrlAction } from "./loginSuccessRedirectUrlReducer";
 import { companiesReducer, type CompaniesAction } from "./companyReducer";
+import { companyConfigurationsReducer, type CompanyConfigurationsAction } from "./companyConfigurationsReducer";
 
 export type Action = {
     type: string;
@@ -38,6 +40,7 @@ type RootStateType = {
     employeeGroups: EmployeeGroupDto[]
     companySlugName: CompanyDto;
     loginSuccessRedirectUrl: string;
+    companyConfigurations: CompanyConfigurationDto[];
 };
 
 const persistedAuthUserToken = loadAuthUserToken();
@@ -51,7 +54,8 @@ const initialAppState: RootStateType = {
     companies: [],
     employeeGroups: [],
     companySlugName: defaultCompanyDto(),
-    loginSuccessRedirectUrl: ""
+    loginSuccessRedirectUrl: "",
+    companyConfigurations: []
 }
 
 const AppContext = createContext<[
@@ -68,17 +72,19 @@ type RootAction = LoadingAction
     | CompaniesAction
     | EmployeeGroupAction
     | CompanySlugNameAction
-    | LoginSuccessRedirectUrlAction;
+    | LoginSuccessRedirectUrlAction
+    | CompanyConfigurationsAction;
 
 // Combines all the reducers
-const mainReducer = ({ loadingMessages, authUserToken, clinicApis, companies, employeeGroups, companySlugName, loginSuccessRedirectUrl }: RootStateType, action: RootAction) => ({
+const mainReducer = ({ loadingMessages, authUserToken, clinicApis, companies, employeeGroups, companySlugName, loginSuccessRedirectUrl, companyConfigurations }: RootStateType, action: RootAction) => ({
     loadingMessages: loadingMessagesReducer(loadingMessages, action as LoadingAction),
     authUserToken: authUserReducer(authUserToken, action as AuthUserAction),
     clinicApis: clinicApisReducer(clinicApis, action as ClinicApisAction),
     companies: companiesReducer(companies, action as CompaniesAction),
     employeeGroups: employeeGroupReducer(employeeGroups, action as EmployeeGroupAction),
     companySlugName: companySlugNameReducer(companySlugName, action as CompanySlugNameAction),
-    loginSuccessRedirectUrl: loginSuccessRedirectUrlReducer(loginSuccessRedirectUrl, action as LoginSuccessRedirectUrlAction)
+    loginSuccessRedirectUrl: loginSuccessRedirectUrlReducer(loginSuccessRedirectUrl, action as LoginSuccessRedirectUrlAction),
+    companyConfigurations: companyConfigurationsReducer(companyConfigurations, action as CompanyConfigurationsAction)
 });
 
 interface Props {
