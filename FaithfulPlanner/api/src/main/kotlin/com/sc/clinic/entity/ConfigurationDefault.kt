@@ -1,5 +1,6 @@
 package com.sc.clinic.entity
 
+import com.sc.clinic.service.model.ConfigurationDatatype
 import jakarta.persistence.*
 
 @Entity
@@ -15,21 +16,21 @@ class ConfigurationDefault(
     @Column(name = "configuration_name", nullable = false)
     var configurationName: String,
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "configuration_datatype_name", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "configuration_datatype", nullable = false)
     var configurationDatatype: ConfigurationDatatype,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "picklist_group_name")
     var picklistGroup: PicklistGroup?,
 
-    @Column(name = "label")
+    @Column(name = "label", nullable = false)
     var label: String,
 
-    @Column(name = "default_value", columnDefinition = "text")
+    @Column(name = "default_value", columnDefinition = "text", nullable = false)
     var defaultValue: String,
 
-    @Column(name = "description", columnDefinition = "text")
+    @Column(name = "description", columnDefinition = "text", nullable = false)
     var description: String,
 
     @Column(name = "display_image_url", length = 1024)

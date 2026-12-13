@@ -16,32 +16,17 @@ create table picklist_option
             references picklist_group (picklist_group_name)
 );
 
-create table configuration_datatype
-(
-    configuration_datatype_name varchar(255) primary key
-);
-
-insert into configuration_datatype (configuration_datatype_name)
-values ('boolean'),
-       ('text'),
-       ('number'),
-       ('date'),
-       ('picklist');
-
 create table configuration_default
 (
     id                          bigserial    not null primary key,
     sort_order                  int          not null default 0,
     configuration_name          varchar(255) not null,
-    configuration_datatype_name varchar(255) not null,
+    configuration_datatype      varchar(255) not null,
     picklist_group_name         varchar(255),
     label                       varchar(255) not null,
     default_value               text not null,
     description                 text not null,
     display_image_url           varchar(1024),
-    constraint fk_configuration_default_configuration_datatype
-        foreign key (configuration_datatype_name)
-            references configuration_datatype (configuration_datatype_name),
     constraint fk_configuration_default_picklist_group
         foreign key (picklist_group_name)
             references picklist_group (picklist_group_name)
@@ -64,7 +49,7 @@ create table company_configuration_override
 create index idx_company_configuration_override_company
     on company_configuration_override (company_id);
 
-insert into configuration_default (sort_order, configuration_name, configuration_datatype_name, label, default_value,
+insert into configuration_default (sort_order, configuration_name, configuration_datatype, label, default_value,
                                    description)
-values (10, 'notification.operation.day', 'boolean', 'Operation Day Notification', 'false',
+values (10, 'notification.operation.day', 'BOOLEAN', 'Operation Day Notification', 'false',
         'Enables or disables operation day notifications.');
