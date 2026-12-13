@@ -8,9 +8,4 @@ import org.springframework.stereotype.Repository
 interface CompanyConfigurationOverrideRepository : JpaRepository<CompanyConfigurationOverride, Long> {
 
     fun findByCompanyId(companyId: Long): List<CompanyConfigurationOverride>
-
-    fun findByCompanyIdAndConfigurationDefaultId(
-        companyId: Long,
-        configurationDefaultId: Long
-    ): CompanyConfigurationOverride?
 }
