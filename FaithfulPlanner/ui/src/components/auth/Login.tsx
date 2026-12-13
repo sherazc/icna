@@ -11,6 +11,7 @@ import { ActionNameCompanySlugName } from "../../store/companySlugNameReducer";
 import "./Login.css";
 import { prefixCompanySlugNameUrl } from "../../service/navigation-service";
 import { ActionNameLoginSuccessRedirectUrl } from "../../store/loginSuccessRedirectUrlReducer";
+import { ActionNameCompanyConfigurations } from "../../store/companyConfigurationsReducer";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -32,6 +33,8 @@ export default function Login() {
       }
       const authUserTokenDto = await clinicApis.login(loginRequest);
       const companySlugNameResponse = await clinicApis.getCompanyById(authUserTokenDto.companyId);
+      const authClinicApis = clinicApisFunction(createAuthHeader(authUserTokenDto));
+      const companyConfigurations = await authClinicApis.companyConfigurationsGet(authUserTokenDto.companyId);
       dispatch({
         type: ActionNameCompanySlugName.companySlugNameUrlSet,
         payload: companySlugNameResponse
@@ -41,8 +44,12 @@ export default function Login() {
         payload: authUserTokenDto
       });
       dispatch({
+        type: ActionNameCompanyConfigurations.setCompanyConfigurations,
+        payload: companyConfigurations
+      });
+      dispatch({
         type: ActionNameClinicApis.updateClinicApis,
-        payload: clinicApisFunction(createAuthHeader(authUserTokenDto)) // TODO: in the error interceptor, detect if it is unauth. Navigate to /
+        payload: authClinicApis // TODO: in the error interceptor, detect if it is unauth. Navigate to /
       });
       setFormState(FormState.SUCCESSFUL);
     } catch (error) {
