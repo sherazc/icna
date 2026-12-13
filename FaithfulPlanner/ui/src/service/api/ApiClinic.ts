@@ -1,5 +1,6 @@
 import type {
   AuthUserTokenDto,
+  CompanyConfigurationDto,
   CompanyDto,
   EmployeeGroupDto,
   EmployeeGroupTypesDto,
@@ -43,6 +44,7 @@ export const clinicEndpoints = () => {
     epOpDayDetail: (companyId: number) => `${baseUrl}/api/company/${companyId}/operation-day-detail`,
     epSchedule: () => `${baseUrl}/api/schedule`,
     epTeams: (companyId: number) => `${baseUrl}/api/company/${companyId}/teams`,
+    epCompanyConfiguration: (companyId: number) => `${baseUrl}/api/company/${companyId}/configuration`,
   }
 }
 
@@ -327,6 +329,29 @@ export const clinicApis = (commonHeaders?: ApiHeaders, interceptorCbs?: Intercep
     teamsDelete: (companyId: number, teamId: number): Promise<boolean> => {
       const endpoint = `${endpoints.epTeams(companyId)}/${teamId}`;
       const request: ApiRequest = { endpoint, method: "DELETE" };
+      addHeadersInRequest(request, commonHeaders);
+      return callApiIntercept(request, interceptorCbs);
+    },
+    companyConfigurationsGet: (companyId: number): Promise<CompanyConfigurationDto[]> => {
+      const endpoint = endpoints.epCompanyConfiguration(companyId);
+      const request: ApiRequest = { endpoint };
+      addHeadersInRequest(request, commonHeaders);
+      return callApiIntercept(request, interceptorCbs);
+    },
+    companyConfigurationGetByName: (companyId: number, configurationName: string): Promise<CompanyConfigurationDto> => {
+      const endpoint = `${endpoints.epCompanyConfiguration(companyId)}/name/${encodeURIComponent(configurationName)}`;
+      const request: ApiRequest = { endpoint };
+      addHeadersInRequest(request, commonHeaders);
+      return callApiIntercept(request, interceptorCbs);
+    },
+    companyConfigurationsSave: (companyId: number, companyConfigurations: CompanyConfigurationDto[]): Promise<CompanyConfigurationDto[]> => {
+      const endpoint = endpoints.epCompanyConfiguration(companyId);
+      const request: ApiRequest = {
+        endpoint,
+        method: "POST",
+        payload: companyConfigurations,
+        headers: CONTENT_JSON_HEADER()
+      };
       addHeadersInRequest(request, commonHeaders);
       return callApiIntercept(request, interceptorCbs);
     },
