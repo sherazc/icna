@@ -294,3 +294,27 @@ export type TeamViewSpot = {
   employeeType: EmployeeTypeDto;
   user?: OpDayDetailUserProfileDto;
 };
+
+export type ConfigurationDatatype = 'BOOLEAN' | 'TEXT' | 'NUMBER' | 'DATE' | 'PICKLIST';
+
+export type PicklistOptionDto = {
+    id: number;
+    picklistKey: string;
+    picklistValue: string;
+    displayValue: string;
+    displayImageUrl: string;
+};
+
+export type CompanyConfigurationDto = {
+    id: number;
+    companyId: number;
+    sortOrder: number;
+    configurationName: string;
+    configurationDatatype: ConfigurationDatatype;
+    configurationValue: string;
+    label: string;
+    description: string;
+    displayImageUrl?: string;
+    picklistGroupName?: string;
+    picklistOptions: PicklistOptionDto[];
+};
