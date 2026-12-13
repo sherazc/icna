@@ -17,10 +17,10 @@ class PicklistOption(
     var picklistKey: String,
 
     @Column(name = "picklist_value")
-    var picklistValue: String?,
+    var picklistValue: String,
 
     @Column(name = "display_value")
-    var displayValue: String?,
+    var displayValue: String,
 
     @Column(name = "display_image_url", length = 1024)
     var displayImageUrl: String?

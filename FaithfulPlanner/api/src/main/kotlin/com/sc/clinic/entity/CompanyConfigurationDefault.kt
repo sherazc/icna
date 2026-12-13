@@ -3,9 +3,11 @@ package com.sc.clinic.entity
 import com.sc.clinic.service.model.ConfigurationDatatype
 import jakarta.persistence.*
 
+
+// Named it company_configuration_default because in future there will be system_configuration_default and system_configuration
 @Entity
-@Table(name = "configuration_default")
-class ConfigurationDefault(
+@Table(name = "company_configuration_default")
+class CompanyConfigurationDefault(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long?,

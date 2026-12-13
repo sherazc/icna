@@ -9,5 +9,6 @@ data class CompanyConfigurationDto(
     var label: String,
     var description: String,
     var displayImageUrl: String?,
-    var picklistGroupName: String?
+    var picklistGroupName: String?,
+    var picklistOptions: MutableList<PicklistOptionDto> = mutableListOf()
 )

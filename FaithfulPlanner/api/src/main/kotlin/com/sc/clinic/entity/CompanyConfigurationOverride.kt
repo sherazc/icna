@@ -14,9 +14,9 @@ class CompanyConfigurationOverride(
     var company: Company,
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "configuration_default_id", nullable = false)
-    var configurationDefault: ConfigurationDefault,
+    @JoinColumn(name = "company_configuration_default_id", nullable = false)
+    var companyConfigurationDefault: CompanyConfigurationDefault,
 
     @Column(name = "override_value", columnDefinition = "text")
-    var overrideValue: String?
+    var overrideValue: String
 )

@@ -1,13 +1,13 @@
 package com.sc.clinic.repository
 
-import com.sc.clinic.entity.ConfigurationDefault
+import com.sc.clinic.entity.CompanyConfigurationDefault
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 
 @Repository
-interface ConfigurationDefaultRepository : JpaRepository<ConfigurationDefault, Long> {
+interface ConfigurationDefaultRepository : JpaRepository<CompanyConfigurationDefault, Long> {
 
-    fun findAllByOrderBySortOrder(): List<ConfigurationDefault>
+    fun findAllByOrderBySortOrder(): List<CompanyConfigurationDefault>
 
-    fun findByConfigurationName(configurationName: String): ConfigurationDefault?
+    fun findByConfigurationName(configurationName: String): CompanyConfigurationDefault?
 }

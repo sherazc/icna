@@ -16,17 +16,21 @@ create table picklist_option
             references picklist_group (picklist_group_name)
 );
 
-create table configuration_default
+/*
+Named it company_configuration_default because in future there
+will be system_configuration_default and system_configuration
+*/
+create table company_configuration_default
 (
-    id                          bigserial    not null primary key,
-    sort_order                  int          not null default 0,
-    configuration_name          varchar(255) not null,
-    configuration_datatype      varchar(255) not null,
-    picklist_group_name         varchar(255),
-    label                       varchar(255) not null,
-    default_value               text not null,
-    description                 text not null,
-    display_image_url           varchar(1024),
+    id                     bigserial    not null primary key,
+    sort_order             int          not null default 0,
+    configuration_name     varchar(255) not null,
+    configuration_datatype varchar(255) not null,
+    picklist_group_name    varchar(255),
+    label                  varchar(255) not null,
+    default_value          text         not null,
+    description            text         not null,
+    display_image_url      varchar(1024),
     constraint fk_configuration_default_picklist_group
         foreign key (picklist_group_name)
             references picklist_group (picklist_group_name)
@@ -34,22 +38,22 @@ create table configuration_default
 
 create table company_configuration_override
 (
-    id                       bigserial not null primary key,
-    company_id               bigint    not null,
-    configuration_default_id bigint    not null,
-    override_value           text,
+    id                               bigserial not null primary key,
+    company_id                       bigint    not null,
+    company_configuration_default_id bigint    not null,
+    override_value                   text      not null,
     constraint fk_company_configuration_override_company
         foreign key (company_id)
             references company (id) on delete cascade,
     constraint fk_company_configuration_override_configuration_default
-        foreign key (configuration_default_id)
-            references configuration_default (id) on delete cascade
+        foreign key (company_configuration_default_id)
+            references company_configuration_default (id) on delete cascade
 );
 
 create index idx_company_configuration_override_company
     on company_configuration_override (company_id);
 
-insert into configuration_default (sort_order, configuration_name, configuration_datatype, label, default_value,
-                                   description)
+insert into company_configuration_default (sort_order, configuration_name, configuration_datatype, label, default_value,
+                                           description)
 values (10, 'notification.operation.day', 'BOOLEAN', 'Operation Day Notification', 'false',
         'Enables or disables operation day notifications.');
