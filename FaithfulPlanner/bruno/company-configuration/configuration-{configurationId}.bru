@@ -1,11 +1,11 @@
 meta {
-  name: /company/configuration
+  name: /configuration/{configurationId}
   type: http
-  seq: 4
+  seq: 1
 }
 
 get {
-  url: {{base_url}}/api/company/configuration/1
+  url: {{base_url}}/api/company/1/configuration
   body: none
   auth: bearer
 }

@@ -10,14 +10,14 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping(value = ["/api/company/configuration"])
+@RequestMapping(value = ["/api/company/{companyId}/configuration"])
 class CompanyConfigurationController(private val companyConfigurationService: CompanyConfigurationService) {
 
-    @GetMapping("/{companyId}")
+    @GetMapping
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
     fun getByCompanyId(@PathVariable companyId: Long) = companyConfigurationService.getByCompanyId(companyId)
 
-    @GetMapping("/{companyId}/name/{configurationName}")
+    @GetMapping("/name/{configurationName}")
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
     fun getByCompanyId(
         @PathVariable companyId: Long,
