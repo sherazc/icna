@@ -1,12 +1,14 @@
 package com.sc.clinic.dto
 
 import com.sc.clinic.entity.CompanyConfigurationDefault
+import com.sc.clinic.service.model.ConfigurationDatatype
 
 data class CompanyConfigurationDto(
     var id: Long,
     var companyId: Long,
     var sortOrder: Int,
     var configurationName: String,
+    var configurationDatatype: ConfigurationDatatype,
     var configurationValue: String,
     var label: String,
     var description: String,
@@ -19,6 +21,7 @@ data class CompanyConfigurationDto(
         companyId,
         companyConfigurationDefault.sortOrder,
         companyConfigurationDefault.configurationName,
+        companyConfigurationDefault.configurationDatatype,
         companyConfigurationDefault.defaultValue,
         companyConfigurationDefault.label,
         companyConfigurationDefault.description,
