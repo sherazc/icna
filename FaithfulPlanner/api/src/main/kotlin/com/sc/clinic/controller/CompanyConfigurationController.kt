@@ -1,6 +1,8 @@
 package com.sc.clinic.controller
 
+import com.sc.clinic.dto.CompanyConfigurationDto
 import com.sc.clinic.service.configuration.CompanyConfigurationService
+import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -14,4 +16,15 @@ class CompanyConfigurationController(private val companyConfigurationService: Co
     @GetMapping("/{companyId}")
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
     fun getByCompanyId(@PathVariable companyId: Long) = companyConfigurationService.getByCompanyId(companyId)
+
+    @GetMapping("/{companyId}/name/{configurationName}")
+    @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
+    fun getByCompanyId(
+        @PathVariable companyId: Long,
+        @PathVariable configurationName: String
+    ): ResponseEntity<CompanyConfigurationDto> {
+        val companyConfiguration =
+            companyConfigurationService.getByCompanyIdAndConfigurationName(companyId, configurationName)
+        return companyConfiguration?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
+    }
 }
