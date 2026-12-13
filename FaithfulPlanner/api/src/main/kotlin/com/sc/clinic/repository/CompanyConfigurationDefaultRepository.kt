@@ -5,4 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 
 @Repository
-interface CompanyConfigurationDefaultRepository : JpaRepository<CompanyConfigurationDefault, Long>
+interface CompanyConfigurationDefaultRepository : JpaRepository<CompanyConfigurationDefault, Long> {
+
+    fun findByConfigurationName(configurationName: String): CompanyConfigurationDefault?
+}

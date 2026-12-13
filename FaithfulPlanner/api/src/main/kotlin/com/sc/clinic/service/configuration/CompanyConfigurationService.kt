@@ -2,12 +2,14 @@ package com.sc.clinic.service.configuration
 
 import com.sc.clinic.dto.CompanyConfigurationDto
 import com.sc.clinic.repository.CompanyConfigurationDefaultRepository
+import com.sc.clinic.repository.CompanyConfigurationOverrideRepository
 import com.sc.clinic.repository.PicklistRepository
 import org.springframework.stereotype.Service
 
 @Service
 class CompanyConfigurationService(
     private val companyConfigurationDefaultRepository: CompanyConfigurationDefaultRepository,
+    private val companyConfigurationOverrideRepository: CompanyConfigurationOverrideRepository,
     private val picklistRepository: PicklistRepository
 ) {
 
@@ -29,8 +31,23 @@ class CompanyConfigurationService(
     }
 
     fun getByCompanyIdAndConfigurationName(companyId: Long, configurationName: String) : CompanyConfigurationDto? {
+        val configurationDefault =
+            companyConfigurationDefaultRepository.findByConfigurationName(configurationName) ?: return null
 
-        TODO()
+        val configuration = CompanyConfigurationDto(companyId, configurationDefault)
+
+        val defaultId = configurationDefault.id
+        if (defaultId != null) {
+            companyConfigurationOverrideRepository
+                .findByCompanyIdAndCompanyConfigurationDefaultId(companyId, defaultId)
+                ?.let { configuration.configurationValue = it.overrideValue }
+        }
+
+        configuration.picklistGroupName?.let {
+            configuration.picklistOptions = picklistRepository.findByPicklistGroupName(it).toMutableList()
+        }
+
+        return configuration
     }
 }
 
