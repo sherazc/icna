@@ -3,13 +3,13 @@ create table picklist_group
     picklist_group_name varchar(255) primary key
 );
 
-create table picklist
+create table picklist_option
 (
     id                  bigserial    not null primary key,
     picklist_group_name varchar(255) not null,
     picklist_key        varchar(255) not null,
-    picklist_value      varchar(255),
-    display_value       varchar(255),
+    picklist_value      varchar(255) not null,
+    display_value       varchar(255) not null,
     display_image_url   varchar(1024),
     constraint fk_picklist_picklist_group
         foreign key (picklist_group_name)
@@ -35,9 +35,9 @@ create table configuration_default
     configuration_name          varchar(255) not null,
     configuration_datatype_name varchar(255) not null,
     picklist_group_name         varchar(255),
-    label                       varchar(255),
-    default_value               text,
-    description                 text,
+    label                       varchar(255) not null,
+    default_value               text not null,
+    description                 text not null,
     display_image_url           varchar(1024),
     constraint fk_configuration_default_configuration_datatype
         foreign key (configuration_datatype_name)

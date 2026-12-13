@@ -3,8 +3,8 @@ package com.sc.clinic.entity
 import jakarta.persistence.*
 
 @Entity
-@Table(name = "picklist")
-class Picklist(
+@Table(name = "picklist_option")
+class PicklistOption(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long?,
