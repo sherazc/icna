@@ -1,0 +1,38 @@
+meta {
+  name: /configuration/{configurationId}
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/api/company/1/configuration
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{jwt}}
+}
+
+body:json {
+  [
+    {
+      "id": 1,
+      "companyId": 1,
+      "sortOrder": 10,
+      "configurationName": "notification.operation.day",
+      "configurationDatatype": "BOOLEAN",
+      "configurationValue": "true",
+      "label": "Operation Day Notification",
+      "description": "Enables or disables operation day notifications.",
+      "displayImageUrl": null,
+      "picklistGroupName": null,
+      "picklistOptions": []
+    }
+  ]
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
