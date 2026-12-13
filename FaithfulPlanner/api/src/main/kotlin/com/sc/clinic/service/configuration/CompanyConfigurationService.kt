@@ -11,9 +11,11 @@ class CompanyConfigurationService(
     private val picklistRepository: PicklistRepository
 ) {
 
-    fun getConfigurationByCompanyId(companyId: Long): List<CompanyConfigurationDto> {
+    fun getByCompanyId(companyId: Long): List<CompanyConfigurationDto> {
         val companyConfigurations: List<CompanyConfigurationDto> =
-            companyConfigurationDefaultRepository.findAll().map { CompanyConfigurationDto(companyId, it) }
+            companyConfigurationDefaultRepository.findAll()
+                .map { CompanyConfigurationDto(companyId, it) }
+                .sortedBy { it.sortOrder }
 
         companyConfigurations.forEach { cc ->
             val picklistGroupName = cc.picklistGroupName
@@ -24,6 +26,11 @@ class CompanyConfigurationService(
         }
 
         return companyConfigurations
+    }
+
+    fun getByCompanyIdAndConfigurationName(companyId: Long, configurationName: String) : CompanyConfigurationDto? {
+
+        TODO()
     }
 }
 

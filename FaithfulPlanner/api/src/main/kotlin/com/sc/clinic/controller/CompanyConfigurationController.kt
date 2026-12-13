@@ -13,6 +13,5 @@ class CompanyConfigurationController(private val companyConfigurationService: Co
 
     @GetMapping("/{companyId}")
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
-    fun getConfigurationByCompanyId(@PathVariable companyId: Long) =
-        companyConfigurationService.getConfigurationByCompanyId(companyId)
+    fun getByCompanyId(@PathVariable companyId: Long) = companyConfigurationService.getByCompanyId(companyId)
 }
