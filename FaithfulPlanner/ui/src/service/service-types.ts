@@ -119,8 +119,9 @@ export enum FormState {
 export type EmployeeGroupDto = {
     id?: number;
     groupName: string;
+    enableEmailNotification: boolean;
 }
-export const defaultEmployeeGroupDto = (): EmployeeGroupDto => ({ id: 0, groupName: "" })
+export const defaultEmployeeGroupDto = (): EmployeeGroupDto => ({ id: 0, groupName: "", enableEmailNotification: true })
 
 
 /**
@@ -132,7 +133,7 @@ export const defaultEmployeeGroupDto = (): EmployeeGroupDto => ({ id: 0, groupNa
 export type EmployeeGroupTypesDto = EmployeeGroupDto & {
     employeeTypes: EmployeeTypeDto[];
 }
-export const defaultEmployeeGroupTypeDto = (): EmployeeGroupTypesDto => ({ id: 0, groupName: "", employeeTypes: [] })
+export const defaultEmployeeGroupTypeDto = (): EmployeeGroupTypesDto => ({ id: 0, groupName: "", enableEmailNotification: true, employeeTypes: [] })
 
 export type EmployeeTypeDto = {
     id?: number;

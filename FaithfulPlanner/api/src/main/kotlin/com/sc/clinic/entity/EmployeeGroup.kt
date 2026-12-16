@@ -14,6 +14,9 @@ class EmployeeGroup(
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id", nullable = false)
-    var company: Company
+    var company: Company,
+
+    @Column(name = "enable_email_notification", nullable = false)
+    var enableEmailNotification: Boolean = true
 )
 

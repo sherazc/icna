@@ -58,7 +58,7 @@ insert into company_configuration_default (sort_order, configuration_name, confi
                                            validation_regular_expression, description)
 values (10, 'notification.operation.day', 'BOOLEAN', 'Operation Day Notification', 'false',
         '^(true|false)$',
-        'Enables or disables operation day notifications.');
+        'Enables or disables operation day email notifications.');
 
 -- Company UI theme moves from company.ui_theme_id to company configuration (existing themes are not migrated).
 insert into picklist_group (picklist_group_name)
@@ -86,3 +86,6 @@ values (5, 'ui.theme', 'PICKLIST', 'ui_theme', 'Theme', '0',
 
 alter table company
     drop column ui_theme_id;
+
+alter table employee_group
+    add column enable_email_notification boolean not null default true;

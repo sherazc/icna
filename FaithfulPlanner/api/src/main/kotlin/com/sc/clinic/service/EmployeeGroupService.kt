@@ -21,7 +21,7 @@ class EmployeeGroupService(
         employeeGroupRepository.findByCompanyId(companyId)
             .map { group ->
                 EmployeeGroupTypesDto(
-                    group.id, group.groupName,
+                    group.id, group.groupName, group.enableEmailNotification,
                     group.id?.let { employeeTypeService.findDtoByEmployeeGroupId(it) } ?: emptyList()
                 )
             }.sortedBy { it.groupName }
@@ -32,7 +32,7 @@ class EmployeeGroupService(
 
     fun getGroupTypes(groupId: Long) = employeeGroupRepository.findGroupDto(groupId)?.let { group ->
         EmployeeGroupTypesDto(
-            group.id, group.groupName,
+            group.id, group.groupName, group.enableEmailNotification,
             group.id?.let { employeeTypeService.findDtoByEmployeeGroupId(it) } ?: emptyList()
         )
     }
@@ -71,11 +71,12 @@ class EmployeeGroupService(
                 if (id > 0) employeeGroupRepository.findById(id)
                     .map { group ->
                         group.groupName = egDto.groupName
+                        group.enableEmailNotification = egDto.enableEmailNotification
                         group
                     }
                     .orElse(null) else null
             }
-            ?: EmployeeGroup(null, egDto.groupName, company)
+            ?: EmployeeGroup(null, egDto.groupName, company, egDto.enableEmailNotification)
     }
 
     private fun deleteTypeIfNotExists(

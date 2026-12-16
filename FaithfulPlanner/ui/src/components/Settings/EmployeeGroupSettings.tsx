@@ -106,6 +106,13 @@ export const EmployeeGroupSettings: React.FC<Props> = () => {
     setGroups(groupsNew);
   };
 
+  const onChangeEnableEmailNotification = (event: React.ChangeEvent<HTMLInputElement>, groupId: number) => {
+    const groupsNew = [...groups];
+    const index = groupsNew.findIndex((g) => g.id === groupId);
+    groupsNew[index].enableEmailNotification = event.target.checked;
+    setGroups(groupsNew);
+  };
+
   const onChangeTypeName = (event: React.ChangeEvent<HTMLInputElement>, groupId: number, typeId: number) => {
     const groupsNew = [...groups];
     const indexGroup = groupsNew.findIndex((g) => g.id === groupId);
@@ -157,6 +164,14 @@ export const EmployeeGroupSettings: React.FC<Props> = () => {
             onClick={() => onDeleteGroup(authUserToken.companyId, touchNumber(group.id))}>🗑</button>
         </div>
       </div>
+      <label className="checkboxLabel">
+        <input
+          type="checkbox"
+          checked={group.enableEmailNotification}
+          onChange={(e) => onChangeEnableEmailNotification(e, touchNumber(group.id))}
+        />
+        <span>Enable email notification</span>
+      </label>
       <div className="employee-types-section">
         <div className="section-label">Employee Types</div>
         {group.employeeTypes && group.employeeTypes.length > 0 ? (

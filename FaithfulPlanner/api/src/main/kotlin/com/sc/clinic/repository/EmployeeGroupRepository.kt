@@ -13,7 +13,7 @@ interface EmployeeGroupRepository : JpaRepository<EmployeeGroup, Long> {
 
     @Query(
         """
-        SELECT new com.sc.clinic.dto.EmployeeGroupDto(eg.id, eg.groupName) 
+        SELECT new com.sc.clinic.dto.EmployeeGroupDto(eg.id, eg.groupName, eg.enableEmailNotification) 
         FROM EmployeeGroup eg 
         WHERE eg.company.id = :companyId
         order by eg.groupName """)
@@ -21,7 +21,7 @@ interface EmployeeGroupRepository : JpaRepository<EmployeeGroup, Long> {
 
     @Query(
         """
-        SELECT new com.sc.clinic.dto.EmployeeGroupDto(eg.id, eg.groupName) 
+        SELECT new com.sc.clinic.dto.EmployeeGroupDto(eg.id, eg.groupName, eg.enableEmailNotification) 
         FROM EmployeeGroup eg 
         WHERE eg.id = :groupId """)
     fun findGroupDto(groupId: Long): EmployeeGroupDto?
