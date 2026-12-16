@@ -1,5 +1,5 @@
 import { isoDateToJsDate } from "./DateService";
-import type { CompanyDto, EmployeeGroupTypesDto, EmployeeTypeDto, ErrorDto, OperationDayDto, PasswordUpdateDto, RegistrationDto, UserProfileDto } from "./service-types";
+import type { CompanyConfigurationDto, CompanyDto, EmployeeGroupTypesDto, EmployeeTypeDto, ErrorDto, OperationDayDto, PasswordUpdateDto, RegistrationDto, UserProfileDto } from "./service-types";
 import { isBlankString } from "./utilities";
 
 const EMAIL_REGEX: RegExp = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
@@ -54,6 +54,31 @@ export const validateCompanyDetailsForm = (company: CompanyDto): ErrorDto[] => {
       message: "Invalid organization name.",
     });
   }
+
+  return errors;
+};
+
+export const companyConfigurationFieldName = (configuration: CompanyConfigurationDto) =>
+  `configuration.${configuration.configurationName}`;
+
+export const validateCompanyConfigurations = (configurations: CompanyConfigurationDto[]): ErrorDto[] => {
+  const errors: ErrorDto[] = [];
+
+  configurations.forEach(configuration => {
+    let regularExpression: RegExp | undefined;
+    try {
+      regularExpression = new RegExp(configuration.validationRegularExpression);
+    } catch {
+      console.error(`Invalid validation regular expression for ${configuration.configurationName}`);
+    }
+
+    if (regularExpression && !regularExpression.test(configuration.configurationValue)) {
+      addFieldError(errors, {
+        field: companyConfigurationFieldName(configuration),
+        message: `Invalid ${configuration.label}.`,
+      });
+    }
+  });
 
   return errors;
 };
