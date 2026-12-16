@@ -312,6 +312,7 @@ export type CompanyConfigurationDto = {
     configurationName: string;
     configurationDatatype: ConfigurationDatatype;
     configurationValue: string;
+    validationRegularExpression: string;
     label: string;
     description: string;
     displayImageUrl?: string;

@@ -29,6 +29,7 @@ create table company_configuration_default
     picklist_group_name    varchar(255),
     label                  varchar(255) not null,
     default_value          text         not null,
+    validation_regular_expression varchar(1024) not null,
     description            text         not null,
     display_image_url      varchar(1024),
     constraint fk_configuration_default_picklist_group
@@ -54,6 +55,7 @@ create index idx_company_configuration_override_company
     on company_configuration_override (company_id);
 
 insert into company_configuration_default (sort_order, configuration_name, configuration_datatype, label, default_value,
-                                           description)
+                                           validation_regular_expression, description)
 values (10, 'notification.operation.day', 'BOOLEAN', 'Operation Day Notification', 'false',
+        '^(true|false)$',
         'Enables or disables operation day notifications.');

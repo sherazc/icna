@@ -32,6 +32,9 @@ class CompanyConfigurationDefault(
     @Column(name = "default_value", columnDefinition = "text", nullable = false)
     var defaultValue: String,
 
+    @Column(name = "validation_regular_expression", length = 1024, nullable = false)
+    var validationRegularExpression: String,
+
     @Column(name = "description", columnDefinition = "text", nullable = false)
     var description: String,
 
