@@ -57,6 +57,8 @@ class OperationDayService(
 
         if (LocalDate.now().isBefore(savedOperationDay.serviceDate)) {
             operationDayCreateNotification.sendNotification(savedOperationDay)
+        } else {
+            logger.info("Not sending email notification. Operation date is already passed. {}", savedOperationDay.serviceDate)
         }
 
         // Convert response DTOs
