@@ -4,7 +4,6 @@ import { touchString } from "./utilities";
 export type CompanyDto = {
     id?: number,
     companyName: string,
-    uiThemeId?: number,
     active?: boolean,
     slugName: string,
 };

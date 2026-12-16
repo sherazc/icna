@@ -15,9 +15,6 @@ class Company(
     @Column(name = "slug_name", unique = true)
     var slugName: String,
 
-    @Column(name = "ui_theme_id", nullable = true)
-    var uiThemeId: Long?,
-
     @Column(name = "active")
     var active: Boolean?
 )

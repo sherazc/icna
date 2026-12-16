@@ -1,12 +1,13 @@
 import { useContext, useEffect } from "react";
 import { AppContext } from "../store/context";
-import { uiThemeHref } from "../service/theme-service";
+import { CONFIGURATION_NAME_UI_THEME, uiThemeHref } from "../service/theme-service";
 
 const THEME_LINK_ID = "company-theme";
 
 export const useApplyCompanyTheme = () => {
-  const [{ companySlugName }] = useContext(AppContext);
-  const href = uiThemeHref(companySlugName.uiThemeId);
+  const [{ companyConfigurations }] = useContext(AppContext);
+  const themeValue = companyConfigurations.find(c => c.configurationName === CONFIGURATION_NAME_UI_THEME)?.configurationValue;
+  const href = uiThemeHref(themeValue ? Number(themeValue) : undefined);
 
   useEffect(() => {
     let link = document.getElementById(THEME_LINK_ID) as HTMLLinkElement | null;

@@ -38,7 +38,7 @@ class CompanyService(private val companyRepository: CompanyRepository) {
     }
 
     fun getOrCreateCompanyEntity(companyDto: CompanyDto): Company = updateEntityWithDto(companyDto)
-        ?: Company(companyDto.id, companyDto.companyName, companyDto.slugName, companyDto.uiThemeId, companyDto.active)
+        ?: Company(companyDto.id, companyDto.companyName, companyDto.slugName, companyDto.active)
 
     fun getCompany(companyId: Long?): Company {
         return companyId
@@ -53,7 +53,6 @@ class CompanyService(private val companyRepository: CompanyRepository) {
                     it.companyName = companyDto.companyName
                     it.slugName = companyDto.slugName
                     it.active = companyDto.active
-                    it.uiThemeId = companyDto.uiThemeId
                     it
                 }
                 .orElse(null)

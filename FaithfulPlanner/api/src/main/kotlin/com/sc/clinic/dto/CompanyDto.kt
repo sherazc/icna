@@ -9,9 +9,8 @@ data class CompanyDto(
     var companyName: String,
     @field:Size(max = 250, message = "Slug name should be at most 250 characters long")
     var slugName: String,
-    var uiThemeId: Long?,
     var active: Boolean?,
 ) {
     constructor(company: Company) : this(
-        company.id, company.companyName, company.slugName, company.uiThemeId, company.active)
+        company.id, company.companyName, company.slugName, company.active)
 }

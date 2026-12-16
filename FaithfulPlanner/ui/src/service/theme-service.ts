@@ -14,10 +14,7 @@ export const UI_THEMES: Record<UiTheme, UiThemeConfig> = {
     [UiTheme.LIGHT_RED]: { label: "Light Red", file: "red-theme.css" },
 };
 
-export const UI_THEME_OPTIONS = Object.entries(UI_THEMES).map(([id, theme]) => ({
-    id: Number(id),
-    name: theme.label
-}));
+export const CONFIGURATION_NAME_UI_THEME = "ui.theme";
 
 export const uiThemeHref = (uiThemeId?: number): string | undefined => {
     const theme = uiThemeId === undefined ? undefined : UI_THEMES[uiThemeId as UiTheme];

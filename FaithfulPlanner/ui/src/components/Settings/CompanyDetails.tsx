@@ -12,7 +12,6 @@ import {
 } from "../../service/errors-helpers";
 import { ActionNameCompanySlugName } from "../../store/companySlugNameReducer";
 import { ActionNameCompanyConfigurations } from "../../store/companyConfigurationsReducer";
-import { UI_THEME_OPTIONS } from "../../service/theme-service";
 
 export const CompanyDetails = () => {
   const [{ clinicApis, companySlugName, companyConfigurations }, dispatch] = useContext(AppContext);
@@ -20,12 +19,6 @@ export const CompanyDetails = () => {
   const [configurations, setConfigurations] = useState<CompanyConfigurationDto[]>([]);
   const [formErrors, setFormErrors] = useState<ErrorDto[]>([]);
   const [formState, setFormState] = useState<FormState>(FormState.FRESH);
-
-  const onChangeTheme = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = event.target.value;
-    setCompany(prev => prev && ({ ...prev, uiThemeId: value ? Number(value) : undefined }));
-    setFormState(FormState.FRESH);
-  };
 
   useEffect(() => {
     setCompany(companySlugName);
@@ -135,14 +128,6 @@ export const CompanyDetails = () => {
               value={company.companyName}
             />
             <ErrorField errors={formErrors} fieldName="company.companyName" />
-          </div>
-          <div className="formGroup">
-            <label htmlFor="uiThemeId">Theme</label>
-            <select id="uiThemeId" value={company.uiThemeId ?? ""} onChange={onChangeTheme}>
-              <option value="">Default</option>
-              {UI_THEME_OPTIONS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
-            <ErrorField errors={formErrors} fieldName="uiThemeId" />
           </div>
           {[...configurations].sort((a, b) => a.sortOrder - b.sortOrder).map(renderConfiguration)}
           <div>

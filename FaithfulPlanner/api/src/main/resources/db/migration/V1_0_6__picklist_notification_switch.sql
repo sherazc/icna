@@ -59,3 +59,30 @@ insert into company_configuration_default (sort_order, configuration_name, confi
 values (10, 'notification.operation.day', 'BOOLEAN', 'Operation Day Notification', 'false',
         '^(true|false)$',
         'Enables or disables operation day notifications.');
+
+-- Company UI theme moves from company.ui_theme_id to company configuration (existing themes are not migrated).
+insert into picklist_group (picklist_group_name)
+values ('ui_theme');
+
+insert into picklist_option (picklist_group_name, picklist_key, picklist_value, display_value)
+values ('ui_theme', 'DEFAULT', '0', 'Default'),
+       ('ui_theme', 'LIGHT_BLUE', '10', 'Light Blue'),
+       ('ui_theme', 'LIGHT_GREEN', '20', 'Light Green'),
+       ('ui_theme', 'LIGHT_ORANGE', '30', 'Light Orange'),
+       ('ui_theme', 'LIGHT_PURPLE', '40', 'Light Purple'),
+       ('ui_theme', 'LIGHT_RED', '50', 'Light Red'),
+       ('ui_theme', 'DARK', '60', 'Dark'),
+       ('ui_theme', 'DARK_AMBER', '70', 'Dark Amber'),
+       ('ui_theme', 'DARK_GRAY', '80', 'Dark Gray'),
+       ('ui_theme', 'DARK_GREEN', '90', 'Dark Green'),
+       ('ui_theme', 'DARK_SLATE', '100', 'Dark Slate'),
+       ('ui_theme', 'DARK_TEAL', '110', 'Dark Teal');
+
+insert into company_configuration_default (sort_order, configuration_name, configuration_datatype, picklist_group_name,
+                                           label, default_value, validation_regular_expression, description)
+values (5, 'ui.theme', 'PICKLIST', 'ui_theme', 'Theme', '0',
+        '^(0|10|20|30|40|50|60|70|80|90|100|110)$',
+        'Color theme of the application.');
+
+alter table company
+    drop column ui_theme_id;
