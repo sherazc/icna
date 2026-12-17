@@ -25,5 +25,13 @@ interface EmployeeGroupRepository : JpaRepository<EmployeeGroup, Long> {
         FROM EmployeeGroup eg 
         WHERE eg.id = :groupId """)
     fun findGroupDto(groupId: Long): EmployeeGroupDto?
+
+    @Query(
+        """
+        SELECT eg.id 
+        FROM EmployeeGroup eg 
+        WHERE eg.company.id = :companyId
+        and eg.enableEmailNotification = true """)
+    fun findEmailEnabledGroupIds(companyId: Long): List<Long>
 }
 

@@ -2,6 +2,7 @@ package com.sc.clinic.service.notification
 
 import com.sc.clinic.dto.UserProfileDto
 import com.sc.clinic.entity.OperationDay
+import com.sc.clinic.service.EmployeeGroupService
 import com.sc.clinic.service.UserProfileService
 import com.sc.clinic.service.configuration.CompanyConfigurationService
 import com.sc.clinic.service.email.AsyncEmailService
@@ -17,7 +18,8 @@ class OperationDayCreateNotification(
     private val baseUrl: String,
     private val asyncEmailService: AsyncEmailService,
     private val userProfileService: UserProfileService,
-    private val companyConfigurationService: CompanyConfigurationService
+    private val companyConfigurationService: CompanyConfigurationService,
+    private val employeeGroupService: EmployeeGroupService
 ) {
     companion object {
         private val logger = LoggerFactory.getLogger(javaClass)
@@ -36,15 +38,24 @@ class OperationDayCreateNotification(
         )
 
         if (configurationNotification != null && !configurationNotification.configurationValue.toBoolean()) {
-            logger.info("Can not send email. {}'s email notification is turned off.", operationDay.company.companyName)
+            logger.info("Not sending email. {}'s email notification is turned off.", operationDay.company.companyName)
             return
         }
+
+        val emailEnabledGroupIds = employeeGroupService.findEmailEnabledGroupIds(companyId)
+
 
         userProfileService.getAllActive(companyId)
             .filter { u -> !u.email.lowercase().endsWith("example.com") }
             .filter { u -> !u.email.lowercase().endsWith(".local") }
+            .filter { u ->
+                val emailGroupEnabled = emailEnabledGroupIds.contains(u.employeeGroupId)
+                if (!emailGroupEnabled) {
+                    logger.info("Not sending email. Group ID={}'s email notification is turned off.", u.employeeGroupId)
+                }
+                emailGroupEnabled
+            }
             .forEach { user -> sendUserNotification(operationDay, user) }
-
     }
 
     private fun sendUserNotification(operationDay: OperationDay, user: UserProfileDto) {

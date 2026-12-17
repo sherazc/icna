@@ -92,4 +92,6 @@ class EmployeeGroupService(
             employeeTypeService.deleteType(existingTypeId)
         }
     }
+
+    fun findEmailEnabledGroupIds(companyId: Long) = employeeGroupRepository.findEmailEnabledGroupIds(companyId)
 }
