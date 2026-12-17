@@ -3,7 +3,9 @@ package com.sc.clinic.service.notification
 import com.sc.clinic.dto.UserProfileDto
 import com.sc.clinic.entity.OperationDay
 import com.sc.clinic.service.UserProfileService
+import com.sc.clinic.service.configuration.CompanyConfigurationService
 import com.sc.clinic.service.email.AsyncEmailService
+import com.sc.clinic.service.model.CompanyConfigurationName
 import com.sc.clinic.util.DateUtils
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -14,7 +16,8 @@ class OperationDayCreateNotification(
     @param:Value($$"${fp.email.link.base.url}")
     private val baseUrl: String,
     private val asyncEmailService: AsyncEmailService,
-    private val userProfileService: UserProfileService
+    private val userProfileService: UserProfileService,
+    private val companyConfigurationService: CompanyConfigurationService
 ) {
     companion object {
         private val logger = LoggerFactory.getLogger(javaClass)
@@ -26,9 +29,20 @@ class OperationDayCreateNotification(
             logger.warn("Can not send email. Company ID is null for OperationDay ID: {}", operationDay.id)
             return
         }
+
+        val configurationNotification = companyConfigurationService.getByCompanyIdAndConfigurationName(
+            companyId,
+            CompanyConfigurationName.NOTIFICATION_OPERATION_DAY.configurationName
+        )
+
+        if (configurationNotification != null && !configurationNotification.configurationValue.toBoolean()) {
+            logger.info("Can not send email. {}'s email notification is turned off.", operationDay.company.companyName)
+            return
+        }
+
         userProfileService.getAllActive(companyId)
-            .filter { u -> !u.email.lowercase().endsWith("example.com")}
-            .filter { u -> !u.email.lowercase().endsWith(".local")}
+            .filter { u -> !u.email.lowercase().endsWith("example.com") }
+            .filter { u -> !u.email.lowercase().endsWith(".local") }
             .forEach { user -> sendUserNotification(operationDay, user) }
 
     }
