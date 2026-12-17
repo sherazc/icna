@@ -28,7 +28,7 @@ class SesEmailService(
         attributes: Map<String, String>
     ) {
         if (!emailEnabled) {
-            log.warn("Send email disabled. Not sending to $from to $to")
+            log.warn("Send email disabled. Not sending from $from to $to")
             return
         }
 
