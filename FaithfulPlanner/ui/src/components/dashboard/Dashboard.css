@@ -25,6 +25,12 @@
   margin-bottom: var(--spacing-30);
 }
 
+.formGroup .sendEmailNotificationLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
 .detailsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

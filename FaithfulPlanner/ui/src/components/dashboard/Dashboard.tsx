@@ -59,6 +59,7 @@ export default function Dashboard() {
 
   // Create Edit Modal
   const [modalOpDayDetail, setModalOpDayDetail] = useState<OpDayDetailDto>(defaultOpDayDetailDto());
+  const [sendEmailNotification, setSendEmailNotification] = useState<boolean>(false);
   const [showOpDayDetail, setShowOpDayDetail] = useState<boolean>(false);
   const [modalOpDayDetailFormState, setModalOpDayDetailFormState] = useState<FormState>(FormState.FRESH);
   const [modalOpDayDetailErrors, setModalOpDayDetailErrors] = useState<ErrorDto[]>([]);
@@ -223,7 +224,11 @@ export default function Dashboard() {
         const saveOperationDayDto = opDayDetailDtoToOperationDayDto(opDayDetail);
         // if new then id should be undefined not zero
         saveOperationDayDto.id = saveOperationDayDto.id === undefined || saveOperationDayDto.id < 1 ? undefined : saveOperationDayDto.id;
-        const savedOperationDay: OperationDayDto = await clinicApis.operationDaySave(touchNumber(opDayDetail.companyId), saveOperationDayDto);
+        const savedOperationDay: OperationDayDto = await clinicApis.operationDaySave(
+          touchNumber(opDayDetail.companyId),
+          saveOperationDayDto,
+          sendEmailNotification
+        );
 
         const opDayDetailsCopy = [...opDayDetails];
         if (saveOperationDayDto.id) {
@@ -484,6 +489,17 @@ export default function Dashboard() {
             <input id="notes" type="text" onChange={onChangeText}
               value={modalOpDayDetail.notes} placeholder="Event Name" />
             <ErrorField errors={modalOpDayDetailErrors} fieldName="notes" />
+          </div>
+          <div className="formGroup">
+            <label className="checkboxLabel sendEmailNotificationLabel" htmlFor="sendEmailNotification">
+              <input
+                id="sendEmailNotification"
+                type="checkbox"
+                checked={sendEmailNotification}
+                onChange={e => setSendEmailNotification(e.target.checked)}
+              />
+              <span>Send email notification</span>
+            </label>
           </div>
           <div className="formGroup">
             <label>Teams</label>

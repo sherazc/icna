@@ -220,8 +220,8 @@ export const clinicApis = (commonHeaders?: ApiHeaders, interceptorCbs?: Intercep
       addHeadersInRequest(request, commonHeaders);
       return callApiIntercept(request, interceptorCbs);
     },
-    operationDaySave: (companyId: number, operationDayDto: OperationDayDto): Promise<OperationDayDto> => {
-      const endpoint = endpoints.epOperationDay(companyId);
+    operationDaySave: (companyId: number, operationDayDto: OperationDayDto, sendEmailNotification: boolean): Promise<OperationDayDto> => {
+      const endpoint = `${endpoints.epOperationDay(companyId)}?sendEmailNotification=${sendEmailNotification}`;
       const request: ApiRequest = {
         endpoint,
         method: "POST",

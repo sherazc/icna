@@ -26,7 +26,7 @@ class OperationDayService(
     }
 
     @Transactional
-    fun save(companyId: Long, operationDayDto: OperationDayDto): OperationDayDto {
+    fun save(companyId: Long, operationDayDto: OperationDayDto, sendEmailNotification: Boolean): OperationDayDto {
         logger.debug("Saving OperationDay. CompanyId:${companyId}, OperationDay:${operationDayDto.serviceDateString}")
 
         // Validate
@@ -55,8 +55,10 @@ class OperationDayService(
         val savedOperationDay = operationDayRepository.save(operationDay)
         val savedOperationDayTeams = operationDayTeamService.save(savedOperationDay, operationDayDto.requiredOperationDayTeams)
 
-        if (LocalDate.now().isBefore(savedOperationDay.serviceDate)) {
+        if (sendEmailNotification && LocalDate.now().isBefore(savedOperationDay.serviceDate)) {
             operationDayCreateNotification.sendNotification(savedOperationDay)
+        } else if (!sendEmailNotification) {
+            logger.info("Not sending email notification. Disabled by request.")
         } else {
             logger.info("Not sending email notification. Operation date is already passed. {}", savedOperationDay.serviceDate)
         }

@@ -20,8 +20,9 @@ class OperationDayController(private val operationDayService: OperationDayServic
     @PostMapping
     fun save(
         @PathVariable companyId: Long,
-        @RequestBody operationDayDto: OperationDayDto
-    ) = operationDayService.save(companyId, operationDayDto)
+        @RequestBody operationDayDto: OperationDayDto,
+        @RequestParam(name = "sendEmailNotification", defaultValue = "false") sendEmailNotification: Boolean
+    ) = operationDayService.save(companyId, operationDayDto, sendEmailNotification)
 
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
     @GetMapping
