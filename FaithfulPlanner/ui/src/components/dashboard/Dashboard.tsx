@@ -65,6 +65,10 @@ export default function Dashboard() {
   const [modalOpDayDetailErrors, setModalOpDayDetailErrors] = useState<ErrorDto[]>([]);
   const [allGroupTypes, setAllGroupTypes] = useState<EmployeeGroupTypesDto[]>([]);
   const [allTeams, setAllTeams] = useState<TeamDto[]>([]);
+  const isEditingPastEvent = Boolean(
+    modalOpDayDetail.id && modalOpDayDetail.serviceDateString &&
+    modalOpDayDetail.serviceDateString < offsetDateString(0)
+  );
 
   // Delete Modal
   const [modalDeleteOpDayDetail, setModalDeleteOpDayDetail] = useState<OpDayDetailDto>(defaultOpDayDetailDto());
@@ -227,7 +231,7 @@ export default function Dashboard() {
         const savedOperationDay: OperationDayDto = await clinicApis.operationDaySave(
           touchNumber(opDayDetail.companyId),
           saveOperationDayDto,
-          sendEmailNotification
+          sendEmailNotification && !isEditingPastEvent
         );
 
         const opDayDetailsCopy = [...opDayDetails];
@@ -495,11 +499,18 @@ export default function Dashboard() {
               <input
                 id="sendEmailNotification"
                 type="checkbox"
-                checked={sendEmailNotification}
+                checked={sendEmailNotification && !isEditingPastEvent}
+                disabled={isEditingPastEvent}
+                aria-describedby="sendEmailNotificationHelp"
                 onChange={e => setSendEmailNotification(e.target.checked)}
               />
               <span>Send email notification</span>
             </label>
+            <small id="sendEmailNotificationHelp" className="smallText">
+              {isEditingPastEvent
+                ? "Email notifications are only sent for future events, not today or past events."
+                : "When selected, notifications are sent to employee groups with email notifications enabled, in employee group settings."}
+            </small>
           </div>
           <div className="formGroup">
             <label>Teams</label>
