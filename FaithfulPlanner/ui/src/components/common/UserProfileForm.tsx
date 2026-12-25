@@ -41,7 +41,8 @@ export const UserProfileForm: React.FC<Props> = ({
   const [formErrors, setFormErrors] = useState<ErrorDto[]>([]);
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const userId = userProfile.id;
-  const canEditAdmin = isContainsAnyRoles(authUserToken, ["ADMIN"]) &&
+  const isAdmin = isContainsAnyRoles(authUserToken, ["ADMIN"]);
+  const canEditAdmin = isAdmin &&
     userId !== undefined && userId > 0 && userId !== authUserToken.userProfileId;
   const rolesAvailable = Array.isArray(userProfile.roles);
 
@@ -220,6 +221,15 @@ export const UserProfileForm: React.FC<Props> = ({
           value={userProfile.phoneNumber ?? ""} />
         <ErrorField errors={formErrors} fieldName="phoneNumber" />
       </div>
+      <label className="checkboxLabel">
+        <input
+          type="checkbox"
+          checked={userProfile.active}
+          disabled={!isAdmin}
+          onChange={e => setUserProfile(previous => ({ ...previous, active: e.target.checked }))}
+        />
+        <span>Active</span>
+      </label>
       {canEditAdmin && (
         <div className="adminAccessGroup">
           <label className="checkboxLabel">
