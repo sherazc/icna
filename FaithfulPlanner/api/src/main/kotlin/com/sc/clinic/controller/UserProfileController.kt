@@ -59,20 +59,20 @@ class UserProfileController(val userProfileService: UserProfileService,
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
     fun saveUserProfileEmployeeTypes(
         @PathVariable companyId: Long,
-        @RequestBody userEmployeeTypes: UserProfileDto,
+        @RequestBody userProfileDto: UserProfileDto,
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam(required = false) makeAdmin: Boolean
     ): UserProfileDto {
-        val userProfileId = jwt.getClaimAsString(JwtClaim.userProfileId.value)?.toLong()
-        val roles = jwt.getClaimAsStringList(JwtClaim.roles.value)
+        val selfUserProfileId = jwt.getClaimAsString(JwtClaim.userProfileId.value)?.toLong()
+        val selfRoleStrings = jwt.getClaimAsStringList(JwtClaim.roles.value)
 
         permissionValidator.validateSelfOrHasRoles(
-            userProfileId,
-            roles,
-            userEmployeeTypes.id,
+            selfUserProfileId,
+            selfRoleStrings,
+            userProfileDto.id,
             listOf(AuthRole.ADMIN.name))
 
-        return userProfileService.saveUserEmployee(companyId, userEmployeeTypes, roles, makeAdmin)
+        return userProfileService.saveUserEmployee(companyId, userProfileDto, selfUserProfileId, selfRoleStrings, makeAdmin)
     }
 
     @GetMapping("/group/{groupId}/operation-day/{operationId}")
