@@ -40,6 +40,40 @@ export const UserProfileForm: React.FC<Props> = ({
   const [formState, setFormState] = useState<FormState>(FormState.FRESH);
   const [formErrors, setFormErrors] = useState<ErrorDto[]>([]);
   const [confirmPassword, setConfirmPassword] = useState<string>("");
+  const [adminRole, setAdminRole] = useState<{
+    userId: number;
+    companyId: number;
+    groupId: number;
+    makeAdmin?: boolean;
+    error?: string;
+  }>();
+
+  const userId = userProfile.id;
+  const companyId = userProfile.companyId;
+  const groupId = userProfile.employeeGroupId;
+  const canEditAdmin = isContainsAnyRoles(authUserToken, ["ADMIN"]) &&
+    userId !== undefined && userId > 0 && userId !== authUserToken.userProfileId;
+  const currentAdminRole = adminRole && adminRole.userId === userId &&
+    adminRole.companyId === companyId && adminRole.groupId === groupId
+    ? adminRole : undefined;
+
+  useEffect(() => {
+    if (!canEditAdmin || userId === undefined || companyId === undefined || groupId === undefined) return;
+    let active = true;
+    clinicApis.getUserProfileEmployeeTypes(companyId, groupId).then(profiles => {
+      const profile = profiles.find(p => p.id === userId);
+      if (!profile || !Array.isArray(profile.roles)) {
+        throw new Error("User roles were not returned.");
+      }
+      if (active) setAdminRole({ userId, companyId, groupId, makeAdmin: profile.roles.includes("ADMIN") });
+    }).catch(error => {
+      if (active) {
+        console.error("Failed to load user roles", error);
+        setAdminRole({ userId, companyId, groupId, error: "Unable to load administrator access. Close and reopen the form to retry." });
+      }
+    });
+    return () => { active = false; };
+  }, [canEditAdmin, clinicApis, companyId, groupId, userId]);
 
   useEffect(() => {
     setUserProfile(initialUserProfile);
@@ -74,6 +108,11 @@ export const UserProfileForm: React.FC<Props> = ({
       console.error("Missing required API or auth context");
       return;
     }
+    if (canEditAdmin && currentAdminRole?.makeAdmin === undefined) {
+      setFormErrors([{ message: "Administrator access must be loaded before saving." }]);
+      setFormState(FormState.FAILED);
+      return;
+    }
 
     const submitErrors: ErrorDto[] = [];
     setFormErrors([]);
@@ -95,7 +134,8 @@ export const UserProfileForm: React.FC<Props> = ({
         try {
           const savedEmployee = await clinicApis.saveUserProfileEmployeeTypes(
             touchNumber(saveEmployeeForm.companyId),
-            saveEmployeeForm
+            saveEmployeeForm,
+            canEditAdmin ? currentAdminRole?.makeAdmin === true : false
           );
           console.log(savedEmployee);
           setFormState(FormState.SUCCESSFUL);
@@ -210,10 +250,35 @@ export const UserProfileForm: React.FC<Props> = ({
           value={userProfile.phoneNumber ?? ""} />
         <ErrorField errors={formErrors} fieldName="phoneNumber" />
       </div>
+      {canEditAdmin && (
+        <div className="adminAccessGroup">
+          <label className="checkboxLabel">
+            <input
+              type="checkbox"
+              checked={currentAdminRole?.makeAdmin === true}
+              disabled={currentAdminRole?.makeAdmin === undefined}
+              aria-describedby="adminAccessHelp"
+              onChange={e => {
+                if (currentAdminRole) {
+                  setAdminRole({ ...currentAdminRole, makeAdmin: e.target.checked });
+                }
+              }}
+            />
+            <span>Administrator</span>
+          </label>
+          <small id="adminAccessHelp" className="smallText">
+            Administrators can manage users, settings, and events.
+          </small>
+          {companyId === undefined && <div className="errorMessage" role="alert">Unable to load administrator access: organization is missing.</div>}
+          {companyId !== undefined && groupId === undefined && <div className="errorMessage" role="alert">Unable to load administrator access: employee group is missing.</div>}
+          {currentAdminRole?.error && <div className="errorMessage" role="alert">{currentAdminRole.error}</div>}
+          {companyId !== undefined && groupId !== undefined && !currentAdminRole && <small className="smallText">Loading administrator access...</small>}
+        </div>
+      )}
       {employeeGroupTypes && userProfile.employeeTypes && buildColumns(employeeGroupTypes, userProfile.employeeTypes)}
 
       <div className="formActions">
-        <button type="submit" className="btn btnPrimary">Save</button>
+        <button type="submit" className="btn btnPrimary" disabled={canEditAdmin && currentAdminRole?.makeAdmin === undefined}>Save</button>
         {onCancel && <button type="button" className="btn btnSecondary" onClick={onCancel}>Cancel</button>}
       </div>
     </form>

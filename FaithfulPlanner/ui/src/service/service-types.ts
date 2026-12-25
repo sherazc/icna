@@ -95,7 +95,8 @@ export type UserProfileDto = {
     lastName?: string,
     phoneNumber?: string,
     employeeGroupId?: number,
-    employeeTypes: EmployeeTypeDto[]
+    employeeTypes: EmployeeTypeDto[],
+    roles?: string[]
 };
 
 export const defaultUserProfileDto = (): UserProfileDto => ({

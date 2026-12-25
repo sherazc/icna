@@ -181,8 +181,8 @@ export const clinicApis = (commonHeaders?: ApiHeaders, interceptorCbs?: Intercep
       addHeadersInRequest(request, commonHeaders);
       return callApiIntercept(request, interceptorCbs);
     },
-    saveUserProfileEmployeeTypes: (companyId: number, user: UserProfileDto): Promise<UserProfileDto> => {
-      const endpoint = endpoints.epUserProfile(companyId);
+    saveUserProfileEmployeeTypes: (companyId: number, user: UserProfileDto, makeAdmin: boolean): Promise<UserProfileDto> => {
+      const endpoint = `${endpoints.epUserProfile(companyId)}?makeAdmin=${makeAdmin}`;
       const request: ApiRequest = {
         endpoint, method: "POST",
         payload: user,

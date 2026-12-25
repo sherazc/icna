@@ -1,3 +1,11 @@
+.adminAccessGroup {
+  margin-bottom: var(--spacing-20);
+}
+
+.adminAccessGroup .checkboxLabel {
+  margin-bottom: var(--spacing-8);
+}
+
 .columnsContainer {
   display: flex;
   gap: 2rem;
