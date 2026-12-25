@@ -16,7 +16,8 @@ open class UserProfileDto(
     var phoneNumber: String? = null,
     var employeeGroupId: Long?,
     var employeeTypes: List<EmployeeTypeDto> = mutableListOf(),
-    var roles: List<String> = mutableListOf()
+    var roles: List<String> = mutableListOf(),
+    var active: Boolean = true
 ) {
     constructor(userProfile: UserProfile) : this(
         userProfile.id,
@@ -27,6 +28,8 @@ open class UserProfileDto(
         userProfile.lastName,
         userProfile.phoneNumber,
         userProfile.employeeGroup?.id,
-        userProfile.employeeTypes.map { EmployeeTypeDto(it) }
+        userProfile.employeeTypes.map { EmployeeTypeDto(it) },
+        mutableListOf(),
+        userProfile.active
     )
 }

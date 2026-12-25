@@ -96,11 +96,13 @@ export type UserProfileDto = {
     phoneNumber?: string,
     employeeGroupId?: number,
     employeeTypes: EmployeeTypeDto[],
-    roles?: string[]
+    roles?: string[],
+    active: boolean
 };
 
 export const defaultUserProfileDto = (): UserProfileDto => ({
-    email: "", employeeTypes: []
+    email: "", employeeTypes: [], 
+    active: true
 });
 
 export type ErrorDto = {
@@ -165,12 +167,14 @@ export type OperationDayDto = {
     companyId?: number,
     serviceDateString?: string,
     notes?: string,
+    active: boolean,
     requiredOperationDayTeams: OperationDayTeamDto[];
 };
 
 export const defaultOperationDayDto = (): OperationDayDto => ({
     serviceDateString: "",
     notes: "",
+    active: true,
     requiredOperationDayTeams: []
 });
 
@@ -184,6 +188,7 @@ export const defaultOpDayDetailDto = (): OpDayDetailDto => ({
     id: 0,
     companyId: 0,
     notes: "",
+    active: true,
     serviceDateString: "",
     serviceDateFormatted: "",
     serviceDateDayOfWeek: "",
