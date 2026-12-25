@@ -62,7 +62,13 @@ class UserProfileService(
     }
 
     @Transactional
-    fun saveUserEmployee(companyId: Long, userProfileDto: UserProfileDto, selfUserProfileId: Long?, selfRoleStrings: List<String>, makeAdmin: Boolean): UserProfileDto {
+    fun saveUserEmployee(
+        companyId: Long,
+        userProfileDto: UserProfileDto,
+        selfUserProfileId: Long?,
+        selfRoleStrings: List<String>,
+        makeAdmin: Boolean
+    ): UserProfileDto {
         validate(userProfileDto)
         val company: Company = companyService.findById(companyId)
         val group: EmployeeGroup? = userProfileDto.employeeGroupId?.let { employeeGroupService.getGroup(it) }
@@ -139,7 +145,8 @@ class UserProfileService(
                 company,
                 group,
                 mutableSetOf(),
-                mutableSetOf()
+                mutableSetOf(),
+                userProfileDto.active
             )
 
     private fun updateEntityWithDto(userProfileDto: UserProfileDto, group: EmployeeGroup?): UserProfile? {
@@ -151,6 +158,7 @@ class UserProfileService(
                     it.lastName = userProfileDto.lastName
                     it.phoneNumber = userProfileDto.phoneNumber
                     it.employeeGroup = group
+                    it.active = userProfileDto.active
                     it
                 }
                 .orElse(null)
@@ -160,8 +168,13 @@ class UserProfileService(
     fun findRolesByCompanyAndEmail(companyId: Long, email: String) =
         userProfileRepository.findRolesByCompanyAndEmail(companyId, email)
 
-    fun findUserProfiles(companyId: Long, groupId: Long) =
-        userProfileRepository.findByCompanyIdAndEmployeeGroupId(companyId, groupId)
+    fun findUserProfiles(companyId: Long, groupId: Long, includeInactive: Boolean): List<UserProfileDto> {
+        val userProfiles = if (includeInactive)
+            userProfileRepository.findAllByCompanyIdAndEmployeeGroupId(companyId, groupId)
+        else
+            userProfileRepository.findActiveByCompanyIdAndEmployeeGroupId(companyId, groupId)
+
+        return userProfiles
             .map { u ->
                 val upDto = UserProfileDto(u)
                 upDto.roles = u.userRoles?.map { it.roleName } ?: emptyList()
@@ -171,6 +184,7 @@ class UserProfileService(
                 u.userPassword = null
                 u
             }
+    }
 
     fun findGroupScheduledUsers(
         companyId: Long,
@@ -222,7 +236,8 @@ class UserProfileService(
         passwordValidator.validatePassword(passwordUpdateDto.newPassword)
         val userProfile = userProfileRepository.findById(passwordUpdateDto.userProfileId)
             .orElseThrow { ScException("Can not update password. User not found.") }
-        val currentPasswordMatches = passwordEncoder.matches(passwordUpdateDto.currentPassword, userProfile.userPassword)
+        val currentPasswordMatches =
+            passwordEncoder.matches(passwordUpdateDto.currentPassword, userProfile.userPassword)
         if (!currentPasswordMatches) {
             throw ScException("currentPassword", "Can not update password. Invalid current password.")
         }
@@ -238,7 +253,7 @@ class UserProfileService(
     @Transactional
     fun switchGroup(groupId: Long?, userProfileId: Long): UserProfileDto {
         val userProfile = getUser(userProfileId) ?: throw ScException("User not found")
-        val group: EmployeeGroup? = groupId ?.let{ employeeGroupService.getGroup(groupId) }
+        val group: EmployeeGroup? = groupId?.let { employeeGroupService.getGroup(groupId) }
         replaceEmployeeTypes(userProfile, emptySet())
         userProfile.employeeGroup = group
         val savedUserProfile = saveUser(userProfile)

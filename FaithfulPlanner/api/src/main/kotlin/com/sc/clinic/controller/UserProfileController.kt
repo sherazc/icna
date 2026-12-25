@@ -21,8 +21,9 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/api/company/{companyId}/user-profile")
-class UserProfileController(val userProfileService: UserProfileService,
-                            private val permissionValidator: PermissionValidator
+class UserProfileController(
+    val userProfileService: UserProfileService,
+    private val permissionValidator: PermissionValidator
 ) {
     @DeleteMapping("/{userProfileId}")
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).ADMIN)")
@@ -32,12 +33,15 @@ class UserProfileController(val userProfileService: UserProfileService,
     @GetMapping("/{userProfileId}")
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
     fun getUser(@PathVariable companyId: Long, @PathVariable userProfileId: Long): ResponseEntity<UserProfileDto> =
-        userProfileService.getUserDto(userProfileId) ?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
+        userProfileService.getUserDto(userProfileId)?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
 
     @GetMapping("/group/{groupId}")
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
-    fun getUserProfileEmployeeTypes(@PathVariable companyId: Long, @PathVariable groupId: Long) =
-        userProfileService.findUserProfiles(companyId, groupId)
+    fun getUserProfiles(
+        @PathVariable companyId: Long, @PathVariable groupId: Long,
+        @RequestParam(defaultValue = "false", required = false) includeInactive: Boolean
+    ) =
+        userProfileService.findUserProfiles(companyId, groupId, includeInactive)
 
     @GetMapping("/group/{groupId}/has-users")
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
@@ -66,9 +70,16 @@ class UserProfileController(val userProfileService: UserProfileService,
             selfUserProfileId,
             selfRoleStrings,
             userProfileDto.id,
-            listOf(AuthRole.ADMIN.name))
+            listOf(AuthRole.ADMIN.name)
+        )
 
-        return userProfileService.saveUserEmployee(companyId, userProfileDto, selfUserProfileId, selfRoleStrings, makeAdmin)
+        return userProfileService.saveUserEmployee(
+            companyId,
+            userProfileDto,
+            selfUserProfileId,
+            selfRoleStrings,
+            makeAdmin
+        )
     }
 
     @GetMapping("/group/{groupId}/operation-day/{operationId}")
@@ -94,7 +105,8 @@ class UserProfileController(val userProfileService: UserProfileService,
             userProfileId,
             roles,
             passwordUpdateDto.userProfileId,
-            listOf(AuthRole.MASTER.name))
+            listOf(AuthRole.MASTER.name)
+        )
         return userProfileService.passwordUpdate(passwordUpdateDto)
     }
 }

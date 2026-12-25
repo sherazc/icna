@@ -38,9 +38,20 @@ interface UserProfileRepository : JpaRepository<UserProfile, Long> {
         join u.employeeGroup eg
         where u.company.id = :companyId 
         and eg.id = :groupId
+        and u.active = true
         order by u.firstName, u.lastName"""
     )
-    fun findByCompanyIdAndEmployeeGroupId(companyId: Long, groupId: Long): List<UserProfile>
+    fun findActiveByCompanyIdAndEmployeeGroupId(companyId: Long, groupId: Long): List<UserProfile>
+
+    @Query(
+        """
+        select u from UserProfile u
+        join u.employeeGroup eg
+        where u.company.id = :companyId 
+        and eg.id = :groupId
+        order by u.firstName, u.lastName"""
+    )
+    fun findAllByCompanyIdAndEmployeeGroupId(companyId: Long, groupId: Long): List<UserProfile>
 
 
     @Query(
