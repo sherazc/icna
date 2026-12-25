@@ -60,7 +60,8 @@ class UserProfileController(val userProfileService: UserProfileService,
     fun saveUserProfileEmployeeTypes(
         @PathVariable companyId: Long,
         @RequestBody userEmployeeTypes: UserProfileDto,
-        @AuthenticationPrincipal jwt: Jwt
+        @AuthenticationPrincipal jwt: Jwt,
+        @RequestParam(required = false) makeAdmin: Boolean
     ): UserProfileDto {
         val userProfileId = jwt.getClaimAsString(JwtClaim.userProfileId.value)?.toLong()
         val roles = jwt.getClaimAsStringList(JwtClaim.roles.value)
@@ -71,7 +72,7 @@ class UserProfileController(val userProfileService: UserProfileService,
             userEmployeeTypes.id,
             listOf(AuthRole.ADMIN.name))
 
-        return userProfileService.saveUserEmployee(companyId, userEmployeeTypes, roles)
+        return userProfileService.saveUserEmployee(companyId, userEmployeeTypes, roles, makeAdmin)
     }
 
     @GetMapping("/group/{groupId}/operation-day/{operationId}")

@@ -62,17 +62,23 @@ class UserProfileService(
     }
 
     @Transactional
-    fun saveUserEmployee(companyId: Long, user: UserProfileDto, selfRoleStrings: List<String>): UserProfileDto {
+    fun saveUserEmployee(companyId: Long, user: UserProfileDto, selfRoleStrings: List<String>, makeAdmin: Boolean): UserProfileDto {
         validate(user)
         val company: Company = companyService.findById(companyId)
         val group: EmployeeGroup? = user.employeeGroupId?.let { employeeGroupService.getGroup(it) }
         val userProfileEntity = getOrCreateUserProfileEntity(company, group, user)
         userRoleService.addRole(userProfileEntity, AuthRole.BASIC_USER)
 
+        // Only ADMIN can modify employee types. And add make other admins
         val adminUser = permissionValidator.hasRoles(selfRoleStrings, listOf(AuthRole.ADMIN.toString()))
         if (adminUser) {
             val newEmployeeTypes = employeeTypeService.employeeTypesByDto(user.employeeTypes)
             replaceEmployeeTypes(userProfileEntity, newEmployeeTypes)
+            if (makeAdmin) {
+                userRoleService.addRole(userProfileEntity, AuthRole.ADMIN)
+            } else {
+                userRoleService.removeRole(userProfileEntity, AuthRole.ADMIN)
+            }
         }
 
         val savedUser = saveUser(userProfileEntity)
