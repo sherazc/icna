@@ -39,7 +39,7 @@ class UserProfileController(
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
     fun getUserProfiles(
         @PathVariable companyId: Long, @PathVariable groupId: Long,
-        @RequestParam(defaultValue = "false", required = false) includeInactive: Boolean
+        @RequestParam(defaultValue = "false", required = false, name = "includeInactive") includeInactive: Boolean
     ) =
         userProfileService.findUserProfiles(companyId, groupId, includeInactive)
 
