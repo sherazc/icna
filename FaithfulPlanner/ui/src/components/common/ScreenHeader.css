@@ -25,9 +25,11 @@
 }
 
 .adminShield {
+  display: inline-block;
   width: 16px;
   height: 16px;
   flex-shrink: 0;
+  vertical-align: middle;
   background-color: currentColor;
   -webkit-mask: url("../../images/admin-shield.svg") center / contain no-repeat;
   mask: url("../../images/admin-shield.svg") center / contain no-repeat;

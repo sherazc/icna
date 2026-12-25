@@ -145,7 +145,11 @@ export const EmployeeGroup: React.FC<Props> = () => {
       <td style={{maxWidth: 250}}>
         {employee.employeeTypes && employee.employeeTypes.length > 0 && createEmployeeTypes(employee.employeeTypes)}
       </td>
-      <td>{employee.email}</td>
+      <td>
+        {(employee.roles?.includes("ADMIN") || employee.roles?.includes("MASTER"))
+          && <><span className="adminShield" role="img" aria-label="Administrator" title="Administrator" />{" "}</>}
+        {employee.email}
+      </td>
       <td>{employee.phoneNumber}</td>
       <Authenticated shouldHaveRoles={["ADMIN"]}>
         <td>
