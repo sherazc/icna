@@ -5,9 +5,13 @@ meta {
 }
 
 post {
-  url: {{base_url}}/api/company/1/user-profile
+  url: {{base_url}}/api/company/1/user-profile?makeAdmin=true
   body: json
   auth: bearer
+}
+
+params:query {
+  makeAdmin: true
 }
 
 auth:bearer {
