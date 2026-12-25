@@ -44,12 +44,23 @@ class UserProfileService(
         private val logger = LoggerFactory.getLogger(ScGlobalExceptionHandler::class.java)
     }
 
-    fun getAllActive(companyId: Long): List<UserProfileDto> = userProfileRepository
-        .findByCompanyId(companyId)
-        .map {
-            it.userPassword = null
-            it
+    fun getAllActive(companyId: Long): List<UserProfileDto> {
+        val userProfiles = userProfileRepository
+            .findByCompanyId(companyId)
+            .map {
+                it.userPassword = null
+                it
+            }
+
+        userProfiles.forEach { up ->
+            val userProfileId = up.id
+            if (userProfileId != null) {
+                up.roles = userRoleService.findByUserProfileId(userProfileId).map { it.roleName }
+            }
         }
+
+        return userProfiles
+    }
 
     fun saveRegistrationAdmin(company: Company, user: UserProfileDto): UserProfileDto {
         validate(user)
@@ -86,6 +97,7 @@ class UserProfileService(
 
         val savedUser = saveUser(userProfileEntity)
         val savedUserProfileDto = UserProfileDto(savedUser)
+        savedUserProfileDto.roles = userProfileEntity.userRoles?.map { it.roleName } ?: emptyList()
         savedUserProfileDto.userPassword = null
         return savedUserProfileDto
     }

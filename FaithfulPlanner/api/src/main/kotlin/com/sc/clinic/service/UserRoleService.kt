@@ -4,6 +4,7 @@ import com.sc.clinic.entity.UserProfile
 import com.sc.clinic.entity.UserRole
 import com.sc.clinic.repository.UserRoleRepository
 import com.sc.clinic.service.model.AuthRole
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Service
 
 @Service
@@ -34,4 +35,7 @@ class UserRoleService(private val userRoleRepository: UserRoleRepository) {
                 ?.toMutableSet()
         }
     }
+
+    fun findByUserProfileId(userProfileId: Long): List<UserRole> =
+        userRoleRepository.findByUserProfileId(userProfileId)
 }
