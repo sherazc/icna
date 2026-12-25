@@ -46,6 +46,9 @@ class UserProfile(
         joinColumns = [JoinColumn(name = "user_profile_id")],
         inverseJoinColumns = [JoinColumn(name = "employee_type_id")]
     )
-    var employeeTypes: MutableSet<EmployeeType> = mutableSetOf()
+    var employeeTypes: MutableSet<EmployeeType> = mutableSetOf(),
+
+    @Column(name = "active", nullable = false)
+    var active: Boolean = true
 )
 

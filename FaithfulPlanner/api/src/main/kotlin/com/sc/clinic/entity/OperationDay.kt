@@ -21,5 +21,8 @@ class OperationDay(
     var notes: String?,
 
     @OneToMany(mappedBy = "operationDay", fetch = FetchType.LAZY)
-    var requiredOperationDayTeams: MutableSet<OperationDayTeam> = mutableSetOf()
+    var requiredOperationDayTeams: MutableSet<OperationDayTeam> = mutableSetOf(),
+
+    @Column(name = "active", nullable = false)
+    var active: Boolean = true
 )
