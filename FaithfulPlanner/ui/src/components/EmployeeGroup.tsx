@@ -1,4 +1,5 @@
 import type React from "react";
+import "./EmployeeGroup.css";
 
 import { useParams } from "react-router-dom";
 import { ScreenHeader } from "./common/ScreenHeader";
@@ -170,7 +171,7 @@ export const EmployeeGroup: React.FC<Props> = () => {
   );
 
   const createEmployeeRow = (employee: UserProfileDto): React.JSX.Element => (
-    <tr key={employee.id}>
+    <tr key={employee.id} className={employee.active === false ? "employeeInactive" : undefined}>
       <td>{employee.firstName} {employee.lastName}</td>
       <td style={{maxWidth: 250}}>
         {employee.employeeTypes && employee.employeeTypes.length > 0 && createEmployeeTypes(employee.employeeTypes)}

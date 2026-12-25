@@ -1,0 +1,8 @@
+.employeeInactive td {
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.employeeInactive .smallText {
+  color: inherit;
+}
