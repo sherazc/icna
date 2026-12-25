@@ -29,8 +29,16 @@ interface Props { }
 export const EmployeeGroup: React.FC<Props> = () => {
   const { employeeGroupId } = useParams();
   const [{ authUserToken, clinicApis }] = useContext(AppContext);
-  const [employees, setEmployees] = useState<UserProfileDto[]>([]);
+  const [employeeResult, setEmployeeResult] = useState<{
+    companyId: number;
+    groupId: string;
+    includeInactive: boolean;
+    refresh: number;
+    employees: UserProfileDto[];
+    error?: string;
+  }>();
   const [employeeGroupTypes, setEmployeeGroupTypes] = useState<EmployeeGroupTypesDto>(defaultEmployeeGroupTypeDto());
+  const [groupLoadError, setGroupLoadError] = useState<string>("");
 
   // Delete Employee Modal
   const [showEmployeeDeleteModal, setShowEmployeeDeleteModal] = useState<boolean>(false);
@@ -46,21 +54,11 @@ export const EmployeeGroup: React.FC<Props> = () => {
 
 
   const [searchText, setSearchText] = useState<string>("");
+  const [includeInactive, setIncludeInactive] = useState<boolean>(false);
+  const [employeeRefresh, setEmployeeRefresh] = useState<number>(0);
 
   const [modalEmployeeDeleteState, setModalEmployeeDeleteFormState] = useState<FormState>(FormState.FRESH);
   const [modalEmployeeDeleteErrors, setModalEmployeeDeleteErrors] = useState<ErrorDto[]>([]);
-
-  const loadData = async (companyId: number, groupId: number) => {
-    const employeesResponse = await clinicApis.getUserProfileEmployeeTypes(companyId, groupId);
-    const isBasicOnlyUser = isContainNotContainsRoles(authUserToken, ["BASIC_USER"], ["ADMIN"]);
-    if (isBasicOnlyUser) {
-      setEmployees(employeesResponse.filter(employee => employee.id === authUserToken.userProfileId));
-    } else {  
-      setEmployees(employeesResponse);
-    }
-    const employeeGroupTypesResponse = await clinicApis.getEmployeeGroupTypes(companyId, groupId);
-    setEmployeeGroupTypes(employeeGroupTypesResponse);
-  };
 
   const onNewEmployee = () => {
     setModalEmployee({ ...defaultUserProfileDto(), companyId: authUserToken.companyId });
@@ -83,27 +81,22 @@ export const EmployeeGroup: React.FC<Props> = () => {
     setShowEmployeeDeleteModal(true);
   };
 
-  const handleSaveSuccess = async (savedEmployee: UserProfileDto) => {
+  const handleSaveSuccess = (savedEmployee: UserProfileDto) => {
     console.log(savedEmployee);
     setShowModalEmployeeModal(false);
     setShowSwitchGroupModal(false);
     setModalEmployee(defaultUserProfileDto());
     setSwitchGroupModalEmployee(defaultUserProfileDto());
-    const employeesResponse = await clinicApis.getUserProfileEmployeeTypes(
-      authUserToken.companyId,
-      touchNumber(employeeGroupId)
-    );
-    setEmployees(employeesResponse);
+    setEmployeeRefresh(refresh => refresh + 1);
   };
 
-  const deleteEmployee = async (companyId: number, groupId: number, userProfileId: number) => {
+  const deleteEmployee = async (companyId: number, userProfileId: number) => {
     const submitErrors: ErrorDto[] = [];
     setModalEmployeeDeleteErrors([]);
     try {
       setModalEmployeeDeleteFormState(FormState.IN_PROGRESS);
       await clinicApis.deleteUserProfile(companyId, userProfileId);
-      const employeesResponse = await clinicApis.getUserProfileEmployeeTypes(companyId, groupId);
-      setEmployees(employeesResponse);
+      setEmployeeRefresh(refresh => refresh + 1);
       setModalEmployeeDeleteFormState(FormState.SUCCESSFUL);
       setShowEmployeeDeleteModal(false);
     } catch (error) {
@@ -116,9 +109,46 @@ export const EmployeeGroup: React.FC<Props> = () => {
 
   useEffect(() => {
     if (employeeGroupId && authUserToken.companyId) {
-      loadData(authUserToken.companyId, +employeeGroupId);
+      let active = true;
+      const companyId = authUserToken.companyId;
+      clinicApis.getEmployeeGroupTypes(companyId, +employeeGroupId).then(group => {
+        if (active) {
+          setEmployeeGroupTypes(group);
+          setGroupLoadError("");
+        }
+      }).catch(error => {
+        if (active) {
+          console.error("Failed to load employee group", error);
+          setGroupLoadError("Failed to load employee group.");
+        }
+      });
+      return () => { active = false; };
     }
-  }, [employeeGroupId, authUserToken]);
+  }, [employeeGroupId, authUserToken.companyId, clinicApis]);
+
+  useEffect(() => {
+    if (!employeeGroupId || !authUserToken.companyId) return;
+    let active = true;
+    const companyId = authUserToken.companyId;
+    clinicApis.getUserProfileEmployeeTypes(companyId, +employeeGroupId, includeInactive).then(response => {
+      const isBasicOnlyUser = isContainNotContainsRoles(authUserToken, ["BASIC_USER"], ["ADMIN"]);
+      const employees = isBasicOnlyUser
+        ? response.filter(employee => employee.id === authUserToken.userProfileId)
+        : response;
+      if (active) setEmployeeResult({ companyId, groupId: employeeGroupId, includeInactive, refresh: employeeRefresh, employees });
+    }).catch(error => {
+      if (active) {
+        console.error("Failed to load users", error);
+        setEmployeeResult({ companyId, groupId: employeeGroupId, includeInactive, refresh: employeeRefresh, employees: [], error: "Failed to load users." });
+      }
+    });
+    return () => { active = false; };
+  }, [employeeGroupId, authUserToken, clinicApis, includeInactive, employeeRefresh]);
+
+  const currentEmployeeResult = employeeResult?.companyId === authUserToken.companyId &&
+    employeeResult.groupId === employeeGroupId && employeeResult.includeInactive === includeInactive &&
+    employeeResult.refresh === employeeRefresh ? employeeResult : undefined;
+  const employees = currentEmployeeResult?.employees ?? [];
 
   const matchesEmployeeSearch = (employee: UserProfileDto, query: string): boolean => {
     const fields = [
@@ -180,9 +210,16 @@ export const EmployeeGroup: React.FC<Props> = () => {
           />
         </div>
       </div>
+      <label className="checkboxLabel">
+        <input type="checkbox" checked={includeInactive} onChange={e => setIncludeInactive(e.target.checked)} />
+        <span>Include Inactive</span>
+      </label>
       <div className="tableContainer tableFitContent">
 
-        {employees.length < 1 && (
+        {groupLoadError && <div className="errorMessage" role="alert">{groupLoadError}</div>}
+        {!currentEmployeeResult && <div className="padding-20">Loading users...</div>}
+        {currentEmployeeResult?.error && <div className="errorMessage" role="alert">{currentEmployeeResult.error}</div>}
+        {currentEmployeeResult && !currentEmployeeResult.error && employees.length < 1 && (
           <div className="padding-20">
             No {employeeGroupTypes.groupName} found. Click <a href="#" onClick={onNewEmployee}>New {employeeGroupTypes.groupName}</a>.
           </div>
@@ -216,7 +253,7 @@ export const EmployeeGroup: React.FC<Props> = () => {
       </div>
       <Modal config={{
         title: `Delete ${employeeGroupTypes.groupName}`,
-        yesFunction: () => deleteEmployee(authUserToken.companyId, touchNumber(employeeGroupId), touchNumber(modalEmployeeDelete.id)),
+        yesFunction: () => deleteEmployee(authUserToken.companyId, touchNumber(modalEmployeeDelete.id)),
         modalType: ModalType.WARNING,
         yesLabel: "Delete",
         noLabel: "Cancel"

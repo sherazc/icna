@@ -175,8 +175,8 @@ export const clinicApis = (commonHeaders?: ApiHeaders, interceptorCbs?: Intercep
       addHeadersInRequest(request, commonHeaders);
       return callApiIntercept(request, interceptorCbs);
     },
-    getUserProfileEmployeeTypes: (companyId: number, groupId: number): Promise<UserProfileDto[]> => {
-      const endpoint = `${endpoints.epUserProfile(companyId)}/group/${groupId}`;
+    getUserProfileEmployeeTypes: (companyId: number, groupId: number, includeInactive = false): Promise<UserProfileDto[]> => {
+      const endpoint = `${endpoints.epUserProfile(companyId)}/group/${groupId}?includeInactive=${includeInactive}`;
       const request: ApiRequest = { endpoint };
       addHeadersInRequest(request, commonHeaders);
       return callApiIntercept(request, interceptorCbs);
