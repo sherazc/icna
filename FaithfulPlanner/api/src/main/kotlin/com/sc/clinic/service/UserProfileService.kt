@@ -175,7 +175,7 @@ class UserProfileService(
         val userProfiles = if (includeInactive)
             userProfileRepository.findAllByCompanyIdAndEmployeeGroupId(companyId, groupId)
         else
-            userProfileRepository.findActiveByCompanyIdAndEmployeeGroupId(companyId, groupId)
+            userProfileRepository.findByCompanyIdAndEmployeeGroupId(companyId, groupId)
 
         return userProfiles
             .map { u ->
