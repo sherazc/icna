@@ -22,6 +22,13 @@ class CompanyConfigurationService(
         val companyConfigurations: List<CompanyConfigurationDto> =
             companyConfigurationDefaultRepository.findAll()
                 .map { CompanyConfigurationDto(companyId, it) }
+                .map { ccDto ->
+                    val defaultId = ccDto.id
+                    companyConfigurationOverrideRepository
+                        .findByCompanyIdAndCompanyConfigurationDefaultId(companyId, defaultId)
+                        ?.let { ccDto.configurationValue = it.overrideValue }
+                    ccDto
+                }
                 .sortedBy { it.sortOrder }
 
         companyConfigurations.forEach { cc ->
@@ -35,7 +42,7 @@ class CompanyConfigurationService(
         return companyConfigurations
     }
 
-    fun getByCompanyIdAndConfigurationName(companyId: Long, configurationName: String) : CompanyConfigurationDto? {
+    fun getByCompanyIdAndConfigurationName(companyId: Long, configurationName: String): CompanyConfigurationDto? {
         val configurationDefault =
             companyConfigurationDefaultRepository.findByConfigurationName(configurationName) ?: return null
 
@@ -75,7 +82,12 @@ class CompanyConfigurationService(
                 configurationDefault.id
             } else {
                 val override = existingOverride?.apply { overrideValue = configuration.configurationValue }
-                    ?: CompanyConfigurationOverride(null, company, configurationDefault, configuration.configurationValue)
+                    ?: CompanyConfigurationOverride(
+                        null,
+                        company,
+                        configurationDefault,
+                        configuration.configurationValue
+                    )
                 companyConfigurationOverrideRepository.save(override).id
             }
 
