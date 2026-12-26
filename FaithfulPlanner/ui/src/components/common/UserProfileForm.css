@@ -1,9 +1,24 @@
-.adminAccessGroup {
+.adminAccessGroup,
+.activeStatusGroup {
   margin-bottom: var(--spacing-20);
 }
 
-.adminAccessGroup .checkboxLabel {
+.adminAccessGroup .checkboxLabel,
+.activeStatusGroup .checkboxLabel {
   margin-bottom: var(--spacing-8);
+}
+
+.employeeTypeGroup {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.employeeTypeGroup legend {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
 }
 
 .columnsContainer {

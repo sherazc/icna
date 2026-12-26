@@ -66,4 +66,16 @@ class UserProfileActiveTest {
         dto.active = true
         assertTrue(service.saveUserEmployee(1L, dto, 2L, listOf("BASIC_USER"), false).active)
     }
+
+    @Test
+    fun `admin cannot change their own active status but can save unchanged status`() {
+        val dto = UserProfileDto(user)
+        dto.active = false
+        assertThrows(ScException::class.java) {
+            service.saveUserEmployee(1L, dto, 2L, listOf("ADMIN"), false)
+        }
+        assertTrue(user.active)
+        dto.active = true
+        assertTrue(service.saveUserEmployee(1L, dto, 2L, listOf("ADMIN"), false).active)
+    }
 }

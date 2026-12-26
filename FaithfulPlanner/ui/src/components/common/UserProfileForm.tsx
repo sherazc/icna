@@ -221,15 +221,21 @@ export const UserProfileForm: React.FC<Props> = ({
           value={userProfile.phoneNumber ?? ""} />
         <ErrorField errors={formErrors} fieldName="phoneNumber" />
       </div>
-      <label className="checkboxLabel">
-        <input
-          type="checkbox"
-          checked={userProfile.active}
-          disabled={!isAdmin}
-          onChange={e => setUserProfile(previous => ({ ...previous, active: e.target.checked }))}
-        />
-        <span>Active</span>
-      </label>
+      <div className="activeStatusGroup">
+        <label className="checkboxLabel">
+          <input
+            type="checkbox"
+            checked={userProfile.active}
+            disabled={!isAdmin || (userId !== undefined && userId === authUserToken.userProfileId)}
+            aria-describedby="activeStatusHelp"
+            onChange={e => setUserProfile(previous => ({ ...previous, active: e.target.checked }))}
+          />
+          <span>Active</span>
+        </label>
+        <small id="activeStatusHelp" className="smallText">
+          Inactive users cannot log in or participate in events.
+        </small>
+      </div>
       {canEditAdmin && (
         <div className="adminAccessGroup">
           <label className="checkboxLabel">
@@ -256,7 +262,15 @@ export const UserProfileForm: React.FC<Props> = ({
           {!rolesAvailable && <div className="errorMessage" role="alert">Administrator access is unavailable for this user.</div>}
         </div>
       )}
-      {employeeGroupTypes && userProfile.employeeTypes && buildColumns(employeeGroupTypes, userProfile.employeeTypes)}
+      {employeeGroupTypes && userProfile.employeeTypes && (
+        <fieldset className="employeeTypeGroup" aria-describedby="employeeTypeHelp">
+          <legend>Type</legend>
+          <small id="employeeTypeHelp" className="smallText">
+            Selected types indicate the duties this user can perform.
+          </small>
+          {buildColumns(employeeGroupTypes, userProfile.employeeTypes)}
+        </fieldset>
+      )}
 
       <div className="formActions">
         <button type="submit" className="btn btnPrimary" disabled={canEditAdmin && !rolesAvailable}>Save</button>

@@ -77,8 +77,10 @@ class UserProfileService(
 
         // Only ADMIN can modify employee types. And add make other admins
         val adminUser = permissionValidator.hasRoles(selfRoleStrings, listOf(AuthRole.ADMIN.toString()))
-        if (!adminUser && userProfileEntity.active != userProfileDto.active) {
-            throw ScException("Only administrators can change a user's active status.")
+        if (userProfileEntity.active != userProfileDto.active &&
+            (!adminUser || (userProfileDto.id != null && userProfileDto.id == selfUserProfileId))
+        ) {
+            throw ScException("Only administrators can change another user's active status.")
         }
         if (adminUser) {
             userProfileEntity.active = userProfileDto.active
