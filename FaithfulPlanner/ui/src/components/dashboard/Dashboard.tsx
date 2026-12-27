@@ -392,25 +392,29 @@ export default function Dashboard() {
                 {opDayDetails.map((opDayDetail, index) => (
                   <tr key={opDayDetail.id} onClick={() => setSearchParams({"opDayDetailSelectedId": "" + opDayDetail.id})} className={opDayDetailSelected === index ? "selected" : ""}>
                     <td>
-                      {opDayDetail.serviceDateDayOfWeek},
-                      <br />
-                      {opDayDetail.serviceDateFormatted}
+                      {opDayDetail.serviceDateDayOfWeek}, {opDayDetail.serviceDateFormatted}
                     </td>
                     <td>
+                      {opDayDetail.requiredOperationDayTeams.length}
+                      {/*                       
                       <small className="smallText">
                         {opDayDetail.requiredOperationDayTeams
                           .sort((rt1, rt2) => rt1.team.teamName.localeCompare(rt2.team.teamName))
                           .map(rt => <span key={rt.team.id + rt.team.teamName}>{rt.team.teamName} ({rt.requiredTeamCount})<br/></span>)}
-                      </small>
+                      </small> 
+                      */}
                     </td>
                     {opDayDetail.groups && opDayDetail.groups.map((group) => (
                       <td key={group.id}>
                         {group.users.length}
-                        {group.users.length > 0 &&
+                        
+                        {/*
+                        group.users.length > 0 &&
                           <small className="smallText">
                             {group.users.map(u => (<span key={u.id}>{u.firstName} {u.lastName}<br /></span>))}
                           </small>
-                        }
+                        */}
+
                       </td>
                     ))}
                     <td>

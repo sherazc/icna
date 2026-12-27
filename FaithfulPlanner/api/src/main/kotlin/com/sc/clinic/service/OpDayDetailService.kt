@@ -31,7 +31,7 @@ class OpDayDetailService(
             .and(OperationDaySpecification.after(afterDate))
 
         val groups = employeeGroupService.getGroupsDto(companyId);
-        val operationDayDetails = operationDayRepository.findAll(specification, Sort.by("serviceDate").ascending())
+        val operationDayDetails = operationDayRepository.findAll(specification, Sort.by("serviceDate").descending())
             .map { OperationDayDto(it) }
             .map { od ->
                 val odd = OpDayDetailDto(od.id ?: 0, od.companyId, od.serviceDateString, od.notes)
