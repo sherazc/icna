@@ -75,6 +75,15 @@ export const countTeamViewSpot = (teamViews: TeamView[]): number => teamViews
   .map(t => t.spots.length)
   .reduce((total, spotLength) => total + spotLength, 0);
 
+export const countFilledAndRequiredSpots = (opDayDetail: OpDayDetailDto): { filled: number, required: number } => {
+  const teamViews = teamsToTeamViews(opDayDetail.requiredOperationDayTeams);
+  putUsersInTeamViewSpots(teamViews, extractAssignedUsersFromOpDayDetail(opDayDetail));
+  return {
+    filled: teamViews.flatMap(tv => tv.spots).filter(s => s.user).length,
+    required: countTeamViewSpot(teamViews)
+  };
+};
+
 /** An open spot accepts a user when the user holds the spot's employee type. */
 export const canDropUserOnSpot = (user: OpDayDetailUserProfileDto, spot: TeamViewSpot): boolean =>
   !spot.user && user.types.some(t => t.id === spot.employeeTypeId);
