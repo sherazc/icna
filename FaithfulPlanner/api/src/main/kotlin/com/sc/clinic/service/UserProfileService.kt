@@ -1,6 +1,7 @@
 package com.sc.clinic.service
 
 import com.sc.clinic.dto.PasswordUpdateDto
+import com.sc.clinic.dto.UserProfileActiveFilter
 import com.sc.clinic.dto.UserProfileDto
 import com.sc.clinic.entity.Company
 import com.sc.clinic.entity.EmployeeGroup
@@ -173,11 +174,14 @@ class UserProfileService(
     fun findRolesByCompanyAndEmail(companyId: Long, email: String) =
         userProfileRepository.findRolesByCompanyAndEmail(companyId, email)
 
-    fun findUserProfiles(companyId: Long, groupId: Long, includeInactive: Boolean): List<UserProfileDto> {
-        val userProfiles = if (includeInactive)
-            userProfileRepository.findAllByCompanyIdAndEmployeeGroupId(companyId, groupId)
-        else
-            userProfileRepository.findByCompanyIdAndEmployeeGroupId(companyId, groupId)
+    fun findUserProfiles(companyId: Long, groupId: Long, activeFilter: UserProfileActiveFilter): List<UserProfileDto> {
+        val userProfiles = when (activeFilter) {
+            UserProfileActiveFilter.ALL
+                -> userProfileRepository.findAllByCompanyIdAndEmployeeGroupId(companyId, groupId)
+            UserProfileActiveFilter.ACTIVE
+                -> userProfileRepository.findActiveByCompanyIdAndEmployeeGroupId(companyId, groupId)
+            else -> userProfileRepository.findInactiveByCompanyIdAndEmployeeGroupId(companyId, groupId)
+        }
 
         return userProfiles
             .map { u ->

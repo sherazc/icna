@@ -1,6 +1,7 @@
 package com.sc.clinic.controller
 
 import com.sc.clinic.dto.PasswordUpdateDto
+import com.sc.clinic.dto.UserProfileActiveFilter
 import com.sc.clinic.dto.UserProfileDto
 import com.sc.clinic.service.UserProfileService
 import com.sc.clinic.service.model.AuthRole
@@ -39,9 +40,9 @@ class UserProfileController(
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
     fun getUserProfiles(
         @PathVariable companyId: Long, @PathVariable groupId: Long,
-        @RequestParam(defaultValue = "false", required = false, name = "includeInactive") includeInactive: Boolean
+        @RequestParam(defaultValue = "ACTIVE", required = false, name = "active") activeFilter: UserProfileActiveFilter
     ) =
-        userProfileService.findUserProfiles(companyId, groupId, includeInactive)
+        userProfileService.findUserProfiles(companyId, groupId, activeFilter)
 
     @GetMapping("/group/{groupId}/has-users")
     @PreAuthorize("hasAnyAuthority(T(com.sc.clinic.service.model.AuthRole).BASIC_USER)")
