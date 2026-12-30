@@ -5,9 +5,13 @@ meta {
 }
 
 get {
-  url: {{base_url}}/api/company/1/user-profile/group/1
+  url: {{base_url}}/api/company/1/user-profile/group/1?active=ALL
   body: json
   auth: bearer
+}
+
+params:query {
+  active: ALL
 }
 
 auth:bearer {
