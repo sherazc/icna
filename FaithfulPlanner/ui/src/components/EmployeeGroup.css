@@ -1,3 +1,21 @@
+.activeFilterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--spacing-20);
+  margin-bottom: var(--spacing-15);
+}
+
+.activeFilterRow .radioLabel {
+  margin-bottom: 0;
+}
+
+.employeeTotal {
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-semibold);
+}
+
 .employeeInactive td {
   background-color: var(--bg-secondary);
   color: var(--text-secondary);

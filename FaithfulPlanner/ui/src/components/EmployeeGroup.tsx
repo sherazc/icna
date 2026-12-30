@@ -218,15 +218,22 @@ export const EmployeeGroup: React.FC<Props> = () => {
           />
         </div>
       </div>
-      <div className="radioGroup" role="radiogroup" aria-label="Active filter">
-        {ACTIVE_FILTER_OPTIONS.map(option => (
-          <label className="radioLabel" key={option.value}>
-            <input type="radio" name="activeFilter" value={option.value}
-              checked={activeFilter === option.value}
-              onChange={() => setActiveFilter(option.value)} />
-            <span>{option.label}</span>
-          </label>
-        ))}
+      <div className="activeFilterRow">
+        <div className="radioGroup" role="radiogroup" aria-label="Active filter">
+          {ACTIVE_FILTER_OPTIONS.map(option => (
+            <label className="radioLabel" key={option.value}>
+              <input type="radio" name="activeFilter" value={option.value}
+                checked={activeFilter === option.value}
+                onChange={() => setActiveFilter(option.value)} />
+              <span>{option.label}</span>
+            </label>
+          ))}
+        </div>
+        {currentEmployeeResult && !currentEmployeeResult.error && (
+          <span className="employeeTotal">
+            Total: {normalizedSearchText === "" ? employees.length : `${filteredEmployees.length} of ${employees.length}`}
+          </span>
+        )}
       </div>
       <div className="tableContainer tableFitContent">
 
