@@ -13,7 +13,8 @@ import {
   type EmployeeGroupTypesDto,
   type EmployeeTypeDto,
   type ErrorDto,
-  type UserProfileDto
+  type UserProfileDto,
+  UserProfileActiveFilter
 } from "../service/service-types"; import { UnAuthRedirect } from "./auth/UnAuthRedirect";
 import { Modal } from "./common/Modal";
 import { touchNumber } from "../service/utilities";
@@ -27,13 +28,19 @@ import { isContainNotContainsRoles } from "../service/authentication-services";
 
 interface Props { }
 
+const ACTIVE_FILTER_OPTIONS: { value: UserProfileActiveFilter, label: string }[] = [
+  { value: UserProfileActiveFilter.ACTIVE, label: "Active" },
+  { value: UserProfileActiveFilter.INACTIVE, label: "Inactive" },
+  { value: UserProfileActiveFilter.ALL, label: "All" }
+];
+
 export const EmployeeGroup: React.FC<Props> = () => {
   const { employeeGroupId } = useParams();
   const [{ authUserToken, clinicApis }] = useContext(AppContext);
   const [employeeResult, setEmployeeResult] = useState<{
     companyId: number;
     groupId: string;
-    includeInactive: boolean;
+    activeFilter: UserProfileActiveFilter;
     refresh: number;
     employees: UserProfileDto[];
     error?: string;
@@ -55,7 +62,7 @@ export const EmployeeGroup: React.FC<Props> = () => {
 
 
   const [searchText, setSearchText] = useState<string>("");
-  const [includeInactive, setIncludeInactive] = useState<boolean>(false);
+  const [activeFilter, setActiveFilter] = useState<UserProfileActiveFilter>(UserProfileActiveFilter.ACTIVE);
   const [employeeRefresh, setEmployeeRefresh] = useState<number>(0);
 
   const [modalEmployeeDeleteState, setModalEmployeeDeleteFormState] = useState<FormState>(FormState.FRESH);
@@ -131,23 +138,23 @@ export const EmployeeGroup: React.FC<Props> = () => {
     if (!employeeGroupId || !authUserToken.companyId) return;
     let active = true;
     const companyId = authUserToken.companyId;
-    clinicApis.getUserProfileEmployeeTypes(companyId, +employeeGroupId, includeInactive).then(response => {
+    clinicApis.getUserProfileEmployeeTypes(companyId, +employeeGroupId, activeFilter).then(response => {
       const isBasicOnlyUser = isContainNotContainsRoles(authUserToken, ["BASIC_USER"], ["ADMIN"]);
       const employees = isBasicOnlyUser
         ? response.filter(employee => employee.id === authUserToken.userProfileId)
         : response;
-      if (active) setEmployeeResult({ companyId, groupId: employeeGroupId, includeInactive, refresh: employeeRefresh, employees });
+      if (active) setEmployeeResult({ companyId, groupId: employeeGroupId, activeFilter, refresh: employeeRefresh, employees });
     }).catch(error => {
       if (active) {
         console.error("Failed to load users", error);
-        setEmployeeResult({ companyId, groupId: employeeGroupId, includeInactive, refresh: employeeRefresh, employees: [], error: "Failed to load users." });
+        setEmployeeResult({ companyId, groupId: employeeGroupId, activeFilter, refresh: employeeRefresh, employees: [], error: "Failed to load users." });
       }
     });
     return () => { active = false; };
-  }, [employeeGroupId, authUserToken, clinicApis, includeInactive, employeeRefresh]);
+  }, [employeeGroupId, authUserToken, clinicApis, activeFilter, employeeRefresh]);
 
   const currentEmployeeResult = employeeResult?.companyId === authUserToken.companyId &&
-    employeeResult.groupId === employeeGroupId && employeeResult.includeInactive === includeInactive &&
+    employeeResult.groupId === employeeGroupId && employeeResult.activeFilter === activeFilter &&
     employeeResult.refresh === employeeRefresh ? employeeResult : undefined;
   const employees = currentEmployeeResult?.employees ?? [];
 
@@ -211,10 +218,16 @@ export const EmployeeGroup: React.FC<Props> = () => {
           />
         </div>
       </div>
-      <label className="checkboxLabel">
-        <input type="checkbox" checked={includeInactive} onChange={e => setIncludeInactive(e.target.checked)} />
-        <span>Include Inactive</span>
-      </label>
+      <div className="radioGroup" role="radiogroup" aria-label="Active filter">
+        {ACTIVE_FILTER_OPTIONS.map(option => (
+          <label className="radioLabel" key={option.value}>
+            <input type="radio" name="activeFilter" value={option.value}
+              checked={activeFilter === option.value}
+              onChange={() => setActiveFilter(option.value)} />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
       <div className="tableContainer tableFitContent">
 
         {groupLoadError && <div className="errorMessage" role="alert">{groupLoadError}</div>}

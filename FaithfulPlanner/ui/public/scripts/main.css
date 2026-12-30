@@ -1430,6 +1430,7 @@ tbody tr.selected:hover {
   margin: 0;
   padding: 0;
   flex-shrink: 0;
+  position: relative;
 }
 
 .radioLabel input[type="radio"]:hover {
@@ -1458,6 +1459,40 @@ tbody tr.selected:hover {
 .radioLabel input[type="radio"]:focus {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+.radioLabel input[type="radio"]:disabled {
+  background: #eeeeee;
+  border-color: #bdbdbd;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.radioLabel input[type="radio"]:disabled:checked {
+  background: #bdbdbd;
+  border-color: #bdbdbd;
+}
+
+.radioLabel input[type="radio"]:disabled:checked::after {
+  background: #f5f5f5;
+}
+
+.radioLabel:has(input[type="radio"]:disabled),
+.radioLabel:has(input[type="radio"]:disabled) span {
+  cursor: not-allowed;
+}
+
+/* Horizontal group of radio buttons */
+.radioGroup {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-20, 20px);
+}
+
+.radioGroup .radioLabel span {
+  flex: none;
 }
 
 /* Radio button box element (keeping for backward compatibility) */

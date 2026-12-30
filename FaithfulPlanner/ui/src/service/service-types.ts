@@ -119,6 +119,13 @@ export enum FormState {
     FRESH, IN_PROGRESS, SUCCESSFUL, FAILED
 };
 
+/** Values match the API's UserProfileActiveFilter enum. */
+export enum UserProfileActiveFilter {
+    ALL = "ALL",
+    INACTIVE = "INACTIVE",
+    ACTIVE = "ACTIVE"
+};
+
 export type EmployeeGroupDto = {
     id?: number;
     groupName: string;

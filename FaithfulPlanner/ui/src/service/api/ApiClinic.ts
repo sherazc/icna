@@ -1,3 +1,4 @@
+import { UserProfileActiveFilter } from "../service-types";
 import type {
   AuthUserTokenDto,
   CompanyConfigurationDto,
@@ -175,8 +176,8 @@ export const clinicApis = (commonHeaders?: ApiHeaders, interceptorCbs?: Intercep
       addHeadersInRequest(request, commonHeaders);
       return callApiIntercept(request, interceptorCbs);
     },
-    getUserProfileEmployeeTypes: (companyId: number, groupId: number, includeInactive = false): Promise<UserProfileDto[]> => {
-      const endpoint = `${endpoints.epUserProfile(companyId)}/group/${groupId}?includeInactive=${includeInactive}`;
+    getUserProfileEmployeeTypes: (companyId: number, groupId: number, activeFilter = UserProfileActiveFilter.ACTIVE): Promise<UserProfileDto[]> => {
+      const endpoint = `${endpoints.epUserProfile(companyId)}/group/${groupId}?active=${activeFilter}`;
       const request: ApiRequest = { endpoint };
       addHeadersInRequest(request, commonHeaders);
       return callApiIntercept(request, interceptorCbs);
