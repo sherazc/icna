@@ -13,9 +13,10 @@ class OpDayDetailDto(
     companyId: Long = 0,
     serviceDateString: String = "",
     notes: String? = "",
+    serviceHours: Int = 0,
     requiredTeams: List<OperationDayTeamDto> = mutableListOf(),
     var groups: MutableList<OpDayDetailEmployeeGroupDto> = mutableListOf()
-) : OperationDayDto(id, companyId, serviceDateString, notes, requiredTeams) {
+) : OperationDayDto(id, companyId, serviceDateString, notes, serviceHours, requiredTeams) {
     // Getters are used to deserialize JSON/Jackson
     fun getServiceDateFormatted(): String {
         return DateUtils.isoToMonthDayYear(serviceDateString)

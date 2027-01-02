@@ -24,5 +24,8 @@ class OperationDay(
     var requiredOperationDayTeams: MutableSet<OperationDayTeam> = mutableSetOf(),
 
     @Column(name = "active", nullable = false)
-    var active: Boolean = true
+    var active: Boolean = true,
+
+    @Column(name = "service_hours", nullable = false)
+    var serviceHours: Int
 )

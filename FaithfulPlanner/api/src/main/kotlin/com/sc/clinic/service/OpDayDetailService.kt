@@ -34,7 +34,7 @@ class OpDayDetailService(
         val operationDayDetails = operationDayRepository.findAll(specification, Sort.by("serviceDate").descending())
             .map { OperationDayDto(it) }
             .map { od ->
-                val odd = OpDayDetailDto(od.id ?: 0, od.companyId, od.serviceDateString, od.notes)
+                val odd = OpDayDetailDto(od.id ?: 0, od.companyId, od.serviceDateString, od.notes, od.serviceHours)
                 odd.requiredOperationDayTeams = od.requiredOperationDayTeams
                 populateGroups(companyId, groups, odd)
                 odd
@@ -56,7 +56,8 @@ class OpDayDetailService(
                 operationDay.id ?: 0,
                 operationDay.companyId,
                 operationDay.serviceDateString,
-                operationDay.notes)
+                operationDay.notes,
+                operationDay.serviceHours)
             odd.requiredOperationDayTeams = operationDay.requiredOperationDayTeams
             populateGroups(companyId, groups, odd)
             odd
@@ -70,7 +71,7 @@ class OpDayDetailService(
     ) {
         val assignments = scheduleService.findByOperationDay(odd.id ?: 0).associateBy { it.userProfileId }
         groups.forEach { g ->
-            val oddGroup = OpDayDetailEmployeeGroupDto(g.id ?: 0, g.groupName)
+            val oddGroup = OpDayDetailEmployeeGroupDto(g.id ?: 0, g.groupName, g.emoji, g.sortPriority)
             populateEmployee(companyId, oddGroup.id, odd.id ?: 0, assignments, oddGroup.users)
             odd.groups.add(oddGroup)
         }

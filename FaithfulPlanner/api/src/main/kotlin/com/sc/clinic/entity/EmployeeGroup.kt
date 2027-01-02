@@ -17,6 +17,12 @@ class EmployeeGroup(
     var company: Company,
 
     @Column(name = "enable_email_notification", nullable = false)
-    var enableEmailNotification: Boolean = true
+    var enableEmailNotification: Boolean = true,
+
+    @Column(name = "emoji")
+    var emoji: String? = null,
+
+    @Column(name = "sort_priority", nullable = false)
+    var sortPriority: Int = 0
 )
 

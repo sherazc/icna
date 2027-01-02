@@ -11,6 +11,7 @@ open class OperationDayDto(
     var companyId: Long,
     var serviceDateString: String,
     var notes: String?,
+    var serviceHours: Int,
     var requiredOperationDayTeams: List<OperationDayTeamDto> = mutableListOf()
 ) {
     constructor(operationDay: OperationDay) : this(
@@ -18,6 +19,7 @@ open class OperationDayDto(
         operationDay.company.id!!,
         DateUtils.dateToIso(operationDay.serviceDate),
         operationDay.notes,
+        operationDay.serviceHours,
         operationDay.requiredOperationDayTeams.map { OperationDayTeamDto(it) }
     )
 }

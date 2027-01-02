@@ -45,10 +45,11 @@ class OperationDayService(
                 .orElseThrow { ScException("Failed to find Operation Date by Id: $operationDayDtoId") }
             foundOperationDay.serviceDate = serviceDate
             foundOperationDay.notes = operationDayDto.notes
+            foundOperationDay.serviceHours = operationDayDto.serviceHours
             foundOperationDay
         } else {
             val company = companyService.findById(companyId)
-            OperationDay(null, company, serviceDate, operationDayDto.notes)
+            OperationDay(null, company, serviceDate, operationDayDto.notes, serviceHours = operationDayDto.serviceHours)
         }
 
         // Save
