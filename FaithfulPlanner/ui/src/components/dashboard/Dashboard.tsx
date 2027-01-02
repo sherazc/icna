@@ -194,6 +194,11 @@ export default function Dashboard() {
     setModalOpDayDetail(prevData => ({ ...prevData, [id]: value }));
   };
 
+  const onChangeServiceHours = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const serviceHours = parseInt(event.target.value, 10);
+    setModalOpDayDetail(prevData => ({ ...prevData, serviceHours: Number.isNaN(serviceHours) ? 0 : serviceHours }));
+  };
+
   const onCreateEditOpDayDetail = async (opDayDetail?: OpDayDetailDto) => {
     if (opDayDetail) {
       setModalOpDayDetail(opDayDetail);
@@ -274,7 +279,7 @@ export default function Dashboard() {
   };
 
   const sortAndSetOpDayDetails = (opDayDetailArray: OpDayDetailDto[]) => {
-    const opDayDetailsSorted = opDayDetailArray.sort((a, b) => (a.serviceDateString ?? "").localeCompare(b.serviceDateString ?? ""));
+    const opDayDetailsSorted = opDayDetailArray.sort((a, b) => (b.serviceDateString ?? "").localeCompare(a.serviceDateString ?? ""));
     setOpDayDetails(opDayDetailsSorted);
   };
 
@@ -505,6 +510,12 @@ export default function Dashboard() {
             <input id="notes" type="text" onChange={onChangeText}
               value={modalOpDayDetail.notes} placeholder="Event Name" />
             <ErrorField errors={modalOpDayDetailErrors} fieldName="notes" />
+          </div>
+          <div className="formGroup">
+            <label htmlFor="serviceHours">Service Hours</label>
+            <input id="serviceHours" type="number" min={1} step={1} onChange={onChangeServiceHours}
+              value={modalOpDayDetail.serviceHours || ""} placeholder="Service hours" />
+            <ErrorField errors={modalOpDayDetailErrors} fieldName="serviceHours" />
           </div>
           <div className="formGroup">
             <label className="checkboxLabel sendEmailNotificationLabel" htmlFor="sendEmailNotification">

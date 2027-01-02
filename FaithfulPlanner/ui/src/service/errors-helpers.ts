@@ -209,5 +209,8 @@ export const validateSaveOperationDayForm = (operationDay: OperationDayDto): Err
       errors.push({ message: "Operation date can not be in past." })
     }
   }
+  if (!operationDay.serviceHours || operationDay.serviceHours < 1) {
+    errors.push({ field: "serviceHours", message: "Service hours is required." })
+  }
   return errors;
 };
