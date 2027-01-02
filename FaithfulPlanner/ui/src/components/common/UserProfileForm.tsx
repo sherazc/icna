@@ -138,9 +138,7 @@ export const UserProfileForm: React.FC<Props> = ({
 
 
   const buildColumn = (types: EmployeeTypeDto[], selectedTypes: EmployeeTypeDto[]) => {
-
     const canModifyEmployeeTypes = !isContainsAnyRoles(authUserToken, ["ADMIN", "MASTER"]);
-    console.log(canModifyEmployeeTypes)
     return (
       types.map(t => {
         const isSelected = selectedTypes.some(st => st.id === t.id);

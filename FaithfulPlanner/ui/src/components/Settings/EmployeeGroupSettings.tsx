@@ -1,4 +1,5 @@
-import { useContext, useEffect, useState } from "react";
+import { lazy, Suspense, useContext, useEffect, useState } from "react";
+import { EmojiStyle, type EmojiClickData } from "emoji-picker-react";
 import { defaultEmployeeGroupTypeDto, FormState, ModalType, type EmployeeGroupTypesDto, type EmployeeTypeDto, type ErrorDto, type ModalConfig } from "../../service/service-types";
 import { AppContext } from "../../store/context";
 import "./EmployeeGroupSettings.css";
@@ -8,6 +9,8 @@ import { toScErrorResponses, validateEmployeeGroupsForm } from "../../service/er
 import { ErrorForm } from "../common/ErrorForm";
 import { Loading } from "../common/Loading";
 import { ActionNameEmployeeGroup } from "../../store/employeeGroupsReducer";
+
+const EmojiPicker = lazy(() => import("emoji-picker-react"));
 
 interface Props { }
 
@@ -21,6 +24,7 @@ export const EmployeeGroupSettings: React.FC<Props> = () => {
   const [modalMessage, setModalMessage] = useState<string>("");
   const [formState, setFormState] = useState<FormState>(FormState.FRESH);
   const [errors, setErrors] = useState<ErrorDto[]>([]);
+  const [emojiPickerGroupId, setEmojiPickerGroupId] = useState<number | null>(null);
 
   const loadData = async () => {
     const groupsResponse = await clinicApis.getEmployeeGroupsTypes(authUserToken.companyId)
@@ -106,6 +110,30 @@ export const EmployeeGroupSettings: React.FC<Props> = () => {
     setGroups(groupsNew);
   };
 
+  const onChangeEmoji = (emojiData: EmojiClickData, groupId: number) => {
+    const groupsNew = [...groups];
+    const index = groupsNew.findIndex((g) => g.id === groupId);
+    groupsNew[index].emoji = emojiData.emoji;
+    setGroups(groupsNew);
+    setEmojiPickerGroupId(null);
+  };
+
+  const onClearEmoji = (groupId: number) => {
+    const groupsNew = [...groups];
+    const index = groupsNew.findIndex((g) => g.id === groupId);
+    groupsNew[index].emoji = null;
+    setGroups(groupsNew);
+    setEmojiPickerGroupId(null);
+  };
+
+  const onChangeSortPriority = (event: React.ChangeEvent<HTMLInputElement>, groupId: number) => {
+    const groupsNew = [...groups];
+    const index = groupsNew.findIndex((g) => g.id === groupId);
+    const sortPriority = parseInt(event.target.value, 10);
+    groupsNew[index].sortPriority = Number.isNaN(sortPriority) ? 0 : sortPriority;
+    setGroups(groupsNew);
+  };
+
   const onChangeEnableEmailNotification = (event: React.ChangeEvent<HTMLInputElement>, groupId: number) => {
     const groupsNew = [...groups];
     const index = groupsNew.findIndex((g) => g.id === groupId);
@@ -150,6 +178,25 @@ export const EmployeeGroupSettings: React.FC<Props> = () => {
     <div key={group.id} className="group-card">
       <div className="group-header">
         <div className="group-title">
+          <div className="group-emoji">
+            <button type="button" className="btn btn-icon group-emoji-button" title="Choose emoji"
+              onClick={() => setEmojiPickerGroupId(emojiPickerGroupId === group.id ? null : touchNumber(group.id))}>
+              {group.emoji || "+"}
+            </button>
+            {emojiPickerGroupId === group.id && (
+              <div className="group-emoji-picker">
+                <Suspense fallback={<div>Loading...</div>}>
+                  <EmojiPicker
+                    emojiStyle={EmojiStyle.NATIVE}
+                    onEmojiClick={(emojiData) => onChangeEmoji(emojiData, touchNumber(group.id))} />
+                </Suspense>
+                {group.emoji && (
+                  <button type="button" className="btn btn-secondary btn-sm"
+                    onClick={() => onClearEmoji(touchNumber(group.id))}>Remove emoji</button>
+                )}
+              </div>
+            )}
+          </div>
           <input
             type="text"
             defaultValue={group.groupName}
@@ -172,6 +219,19 @@ export const EmployeeGroupSettings: React.FC<Props> = () => {
         />
         <span>Enable email notification</span>
       </label>
+      <div className="formGroup">
+        <label htmlFor={`sortPriority-${group.id}`}>Sort priority</label>
+        <input
+          id={`sortPriority-${group.id}`}
+          type="number"
+          step={1}
+          defaultValue={group.sortPriority}
+          onChange={(e) => onChangeSortPriority(e, touchNumber(group.id))}
+        />
+        <small className="formHelpText">
+          Higher numbers are listed first. Groups with the same number are sorted by name.
+        </small>
+      </div>
       <div className="employee-types-section">
         <div className="section-label">Employee Types</div>
         {group.employeeTypes && group.employeeTypes.length > 0 ? (

@@ -10,6 +10,7 @@ export const operationDayDtoToOpDayDetailDto = (operationDay: OperationDayDto, e
   opDayDetail.id = operationDay.id
   opDayDetail.companyId = operationDay.companyId
   opDayDetail.notes = operationDay.notes
+  opDayDetail.serviceHours = operationDay.serviceHours
   opDayDetail.serviceDateString = touchString(operationDay.serviceDateString)
   opDayDetail.serviceDateFormatted = isoToMonthDayYear(opDayDetail.serviceDateString);
   opDayDetail.serviceDateDayOfWeek = isoToDayOfWeek(opDayDetail.serviceDateString);
@@ -21,6 +22,8 @@ export const operationDayDtoToOpDayDetailDto = (operationDay: OperationDayDto, e
     opDayDetail.groups.push({
       id: touchNumber(eg.id),
       groupName: eg.groupName,
+      emoji: eg.emoji,
+      sortPriority: eg.sortPriority,
       users: []
     })
   });
@@ -32,6 +35,7 @@ export const opDayDetailDtoToOperationDayDto = (opDayDetail: OpDayDetailDto): Op
   operationDay.id = opDayDetail.id
   operationDay.companyId = opDayDetail.companyId
   operationDay.notes = opDayDetail.notes
+  operationDay.serviceHours = opDayDetail.serviceHours
   operationDay.serviceDateString = touchString(opDayDetail.serviceDateString)
   if (opDayDetail.requiredOperationDayTeams) {
     operationDay.requiredOperationDayTeams = [...opDayDetail.requiredOperationDayTeams];

@@ -241,6 +241,7 @@ export default function Dashboard() {
             if (op.id === savedOperationDay.id) {
               op.serviceDateString = touchString(savedOperationDay.serviceDateString);
               op.notes = savedOperationDay.notes;
+              op.serviceHours = savedOperationDay.serviceHours;
               op.serviceDateDayOfWeek = isoToDayOfWeek(touchString(savedOperationDay.serviceDateString));
               op.serviceDateFormatted = isoToMonthDayYear(touchString(savedOperationDay.serviceDateString));
               op.requiredOperationDayTeams = savedOperationDay.requiredOperationDayTeams;

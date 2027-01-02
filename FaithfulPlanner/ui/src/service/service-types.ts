@@ -130,8 +130,10 @@ export type EmployeeGroupDto = {
     id?: number;
     groupName: string;
     enableEmailNotification: boolean;
+    emoji?: string | null;
+    sortPriority: number;
 }
-export const defaultEmployeeGroupDto = (): EmployeeGroupDto => ({ id: 0, groupName: "", enableEmailNotification: true })
+export const defaultEmployeeGroupDto = (): EmployeeGroupDto => ({ id: 0, groupName: "", enableEmailNotification: true, sortPriority: 0 })
 
 
 /**
@@ -143,7 +145,7 @@ export const defaultEmployeeGroupDto = (): EmployeeGroupDto => ({ id: 0, groupNa
 export type EmployeeGroupTypesDto = EmployeeGroupDto & {
     employeeTypes: EmployeeTypeDto[];
 }
-export const defaultEmployeeGroupTypeDto = (): EmployeeGroupTypesDto => ({ id: 0, groupName: "", enableEmailNotification: true, employeeTypes: [] })
+export const defaultEmployeeGroupTypeDto = (): EmployeeGroupTypesDto => ({ id: 0, groupName: "", enableEmailNotification: true, sortPriority: 0, employeeTypes: [] })
 
 export type EmployeeTypeDto = {
     id?: number;
@@ -174,6 +176,7 @@ export type OperationDayDto = {
     companyId?: number,
     serviceDateString?: string,
     notes?: string,
+    serviceHours: number,
     active: boolean,
     requiredOperationDayTeams: OperationDayTeamDto[];
 };
@@ -181,6 +184,7 @@ export type OperationDayDto = {
 export const defaultOperationDayDto = (): OperationDayDto => ({
     serviceDateString: "",
     notes: "",
+    serviceHours: 0,
     active: true,
     requiredOperationDayTeams: []
 });
@@ -195,6 +199,7 @@ export const defaultOpDayDetailDto = (): OpDayDetailDto => ({
     id: 0,
     companyId: 0,
     notes: "",
+    serviceHours: 0,
     active: true,
     serviceDateString: "",
     serviceDateFormatted: "",
@@ -207,12 +212,15 @@ export const defaultOpDayDetailDto = (): OpDayDetailDto => ({
 export type OpDayDetailEmployeeGroupDto = {
     id: number,
     groupName: string,
+    emoji?: string | null,
+    sortPriority: number,
     users: OpDayDetailUserProfileDto[],
 };
 
 export const defaultOpDayDetailEmployeeGroupDto = (): OpDayDetailEmployeeGroupDto => ({
     id: 0,
     groupName: "",
+    sortPriority: 0,
     users: []
 });
 
